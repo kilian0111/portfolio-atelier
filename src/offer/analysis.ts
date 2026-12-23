@@ -39,7 +39,7 @@ const exactTopicOf = new Map(exactWords);
 
 /** Accepte entre les parties d'un nom quelques espaces ou signes, en nombre limité : aucun texte ne le ralentit. */
 function toPattern(name: string): string {
-  const parts = [...fold(name).matchAll(/^\.[a-z]+|[a-z0-9]+|[#+]/g)];
+  const parts = [...fold(name).matchAll(/(?:^\.)?[a-z0-9]+|[#+]/g)];
   return parts.map(([part]) => part.replace(/[.+]/, String.raw`\$&`)).join(`${SEPARATORS}{0,3}`);
 }
 

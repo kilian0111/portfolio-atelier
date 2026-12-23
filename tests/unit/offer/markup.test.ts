@@ -3,17 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { analyseOffer } from '../../../src/offer/analysis.ts';
 import { EXAMPLE_OFFER } from '../../../src/offer/example.ts';
 import { renderAnswers, renderOffer } from '../../../src/offer/markup.ts';
+import { visibleText } from '../../support/visible-text.ts';
 
 const offer = (text: string) => renderOffer(analyseOffer(text).pieces);
 const answers = (text: string) => renderAnswers(analyseOffer(text).cited);
-const visibleText = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&amp;', '&');
 
 describe('le texte de l’offre', () => {
   it('entoure chaque outil reconnu, avec son niveau', () => {

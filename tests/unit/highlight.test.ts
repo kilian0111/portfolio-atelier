@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { highlight } from '../../src/site/lib/highlight.ts';
-
-const textOf = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&amp;', '&');
+import { visibleText } from '../support/visible-text.ts';
 
 describe('la coloration du code', () => {
   it('distingue les commentaires, les textes et les mots du langage', () => {
@@ -43,7 +35,7 @@ describe('la coloration du code', () => {
   it('laisse le code intact, quel qu’il soit', () => {
     const code = "if (a < b && c > d) return `${a}`; // l'esperluette &amp; reste";
 
-    expect(textOf(highlight(code, 'ts'))).toBe(code);
+    expect(visibleText(highlight(code, 'ts'))).toBe(code);
     expect(highlight('<script>', 'ts')).toBe('&lt;script&gt;');
   });
 });
