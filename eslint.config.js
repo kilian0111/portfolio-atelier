@@ -38,7 +38,17 @@ export default defineConfig(
   {
     // Un fichier de test enchaîne des cas : la longueur de la fonction « describe » n'y a pas de sens.
     files: ['tests/**/*.ts'],
-    rules: { 'max-lines-per-function': 'off' },
+    rules: {
+      'max-lines-per-function': 'off',
+      // Retirer les balises ainsi en laisse passer certaines : CodeQL l'a signalé deux fois.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.property.name=/^replace/] > Literal[regex.pattern='<[^>]+>']",
+          message: 'Pour lire le texte entre les balises : « visibleText », dans tests/support.',
+        },
+      ],
+    },
   },
   {
     files: ['**/*.js', '**/*.mjs'],

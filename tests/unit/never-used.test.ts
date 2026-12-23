@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyseOffer } from '../../src/offer/analysis.ts';
 import { SKILLS } from '../../src/offer/skills.ts';
+import { visibleText } from '../support/visible-text.ts';
 
 const ROOT = 'src/site';
 const NEVER = /jamais (?:encore )?(?:utilis|pratiqu)/i;
@@ -13,8 +14,7 @@ const pages = readdirSync(ROOT, { recursive: true, encoding: 'utf8' }).filter((p
 
 /** Les phrases d'un fichier qui disent « jamais utilisé », sans leurs balises. */
 const denials = (path: string) =>
-  readFileSync(`${ROOT}/${path}`, 'utf8')
-    .replace(/<[^>]+>/g, '')
+  visibleText(readFileSync(`${ROOT}/${path}`, 'utf8'))
     .replace(/\s+/g, ' ')
     .split(/(?<=[.!?]['"]?,?) /)
     .filter((sentence) => NEVER.test(sentence));
