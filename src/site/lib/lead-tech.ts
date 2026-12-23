@@ -20,14 +20,14 @@ const namesAt = (...args: Parameters<typeof skillsAt>) =>
 export const SUMMARY = {
   'Au travail': namesAt('work', 'java', 'spring', 'vue', 'sql-server'),
   'En projet': namesAt('project', 'typescript', 'nestjs', 'react', 'docker'),
-  'Jamais utilisé': namesAt('absent', 'spring-boot', 'angular', 'kubernetes'),
+  'Jamais utilisé': namesAt('absent', 'angular', 'kubernetes', 'graphql'),
   Disponible: 'Sous un à trois mois, en région lyonnaise',
 } as const;
 
 /** Ce que les annonces demandent souvent, et que je n'ai jamais utilisé. */
 export const GAPS = skillsAt(
   'absent',
-  ...['spring-boot', 'angular', 'kubernetes', 'cloud', 'gitlab-ci', 'graphql', 'kafka', 'microservices'],
+  ...['angular', 'kubernetes', 'cloud', 'gitlab-ci', 'graphql', 'kafka', 'microservices'],
 );
 
 interface Way {

@@ -3,7 +3,7 @@ import Chapter from '../components/Chapter.astro';
 import Wiring from '../components/Wiring.astro';
 import Document from '../layouts/Document.astro';
 
-/** Écrits en équipe, et publics avant ce site. */
+/** Les deux premiers écrits en équipe, le dernier seul. */
 const school = [
   {
     name: 'Une messagerie en Java',
@@ -39,7 +39,7 @@ const school = [
   <Chapter id="ecole" title="Ce que l'école a laissé">
     <p>
       Le plus grand de mes projets d'études est <a href="/projets/scrolly">Scrolly</a>. Trois autres ont
-      compté avant lui, tous écrits en équipe :
+      compté : les deux premiers écrits en équipe, le dernier seul.
     </p>
     <dl>
       {school.map(({ name, when, text }) => (
@@ -54,8 +54,9 @@ const school = [
 
   <Chapter id="absents" title="Ce qui n'y est pas">
     <p>
-      Cette carte ne montre que ce qui m'a servi. Spring Boot, Angular ou Kubernetes n'y sont pas : je ne les
-      ai jamais utilisés. <a href="/offre">Collez votre annonce</a>, et la page vous le dira outil par outil.
+      Cette carte ne montre que ce qui m'a servi pendant ces étapes. Angular ou Kubernetes n'y sont pas : je
+      ne les ai jamais utilisés. Spring Boot non plus : je l'ai seulement essayé de mon côté, en 2023.
+      <a href="/offre">Collez votre annonce</a>, et la page vous le dira outil par outil.
     </p>
   </Chapter>
 </Document>

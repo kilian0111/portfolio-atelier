@@ -22,7 +22,7 @@ describe('ce que la page dit à un lead tech', () => {
   it('avoue ce que les annonces demandent le plus, et que Kilian n’a jamais utilisé', () => {
     expect(GAPS.map(({ level }) => level)).toEqual(GAPS.map(() => 'absent'));
     expect(GAPS.map(({ id }) => id)).toEqual(
-      expect.arrayContaining(['spring-boot', 'angular', 'kubernetes', 'cloud', 'microservices']),
+      expect.arrayContaining(['angular', 'kubernetes', 'cloud', 'microservices']),
     );
   });
 

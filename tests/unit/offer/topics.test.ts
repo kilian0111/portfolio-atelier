@@ -63,10 +63,10 @@ describe('ma liste d’outils et de méthodes', () => {
     }
   });
 
-  it('dit où chaque outil a été appris, sauf quand Kilian ne le sait plus', () => {
+  it('dit où chaque outil a été appris, sauf seul de son côté ou quand Kilian ne le sait plus', () => {
     const unknown = SKILLS.filter(({ level, path }) => level !== 'absent' && !path);
 
-    expect(unknown.map(({ id }) => id)).toEqual(['shell', 'ionic', 'tailwind']);
+    expect(unknown.map(({ id }) => id)).toEqual(['shell', 'spring-boot', 'ionic', 'tailwind']);
   });
 
   it('ne donne aucune étape à ce qui n’a jamais servi', () => {
@@ -90,15 +90,22 @@ describe('ma liste d’outils et de méthodes', () => {
   it('ne prétend jamais avoir pratiqué ce que Kilian n’a pas pratiqué', () => {
     const levelOf = (id: string) => SKILLS.find((skill) => skill.id === id)?.level;
 
-    for (const id of ['angular', 'spring-boot', 'kubernetes', 'cloud', 'graphql', 'gitlab-ci', 'kafka']) {
+    for (const id of ['angular', 'kubernetes', 'cloud', 'graphql', 'gitlab-ci', 'kafka']) {
       expect(levelOf(id), id).toBe('absent');
     }
     for (const id of [
-      ...['ionic', 'tailwind', 'symfony', 'php', 'csharp', 'python', 'android'],
+      ...['spring-boot', 'ionic', 'tailwind', 'symfony', 'php', 'csharp', 'python', 'android'],
       ...['mysql', 'oracle', 'neo4j', 'redis', 'express', 'ansible', 'maven'],
     ]) {
       expect(levelOf(id), id).toBe('tried');
     }
+  });
+
+  it('ne confond pas Spring, pratiqué au travail, et Spring Boot, essayé seul', () => {
+    const textOf = (id: string) => SKILLS.find((skill) => skill.id === id)?.text;
+
+    expect(textOf('spring')).toContain('sans Spring Boot');
+    expect(textOf('spring-boot')).toMatch(/commencée en 2023.+Au travail.+sans Boot/);
   });
 
   it('ne cache pas non plus ce que Kilian a pratiqué', () => {

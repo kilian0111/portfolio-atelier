@@ -22,7 +22,7 @@ const WORK: readonly Entry[] = [
   {
     id: 'spring',
     name: 'Spring',
-    text: 'L’API d’Hermès. Pas encore Spring Boot.',
+    text: 'L’API d’Hermès, sans Spring Boot.',
     page: HERMES,
     path: { entreprise: 'work' },
     words: ['Spring Framework', 'Spring MVC'],
@@ -658,6 +658,12 @@ const PROJECT: readonly Entry[] = [
 /** Vu pendant mes études ou à l'essai, jamais en entreprise. */
 const TRIED: readonly Entry[] = [
   {
+    id: 'spring-boot',
+    name: 'Spring Boot',
+    text: 'Une API à moi, commencée en 2023 : connexion par jetons et envoi d’images. Au travail, trois ans de Spring sans Boot.',
+    words: ['Spring Boot'],
+  },
+  {
     id: 'ionic',
     name: 'Ionic',
     text: 'Essayé, jamais encore sur un vrai projet.',
@@ -788,12 +794,6 @@ const TRIED: readonly Entry[] = [
 /** Autant le dire avant l'entretien. */
 const ABSENT: readonly Entry[] = [
   {
-    id: 'spring-boot',
-    name: 'Spring Boot',
-    text: 'Jamais utilisé. Le plus proche : trois ans de Spring.',
-    words: ['Spring Boot'],
-  },
-  {
     id: 'angular',
     name: 'Angular',
     text: 'Jamais utilisé. Le plus proche : trois ans de Vue.js.',
@@ -866,7 +866,7 @@ const ABSENT: readonly Entry[] = [
   {
     id: 'mobile',
     name: 'iOS, React Native et Flutter',
-    text: 'Jamais utilisés. Le plus proche : des applications web installables.',
+    text: 'Pas sur mon CV. Le plus proche : des applications web installables.',
     words: ['iOS', 'React Native', 'Flutter', 'Kotlin'],
     exact: ['Swift'],
   },

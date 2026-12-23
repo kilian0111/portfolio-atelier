@@ -47,7 +47,13 @@ describe('les réponses', () => {
   it('range les outils cités du mieux connu au jamais vu, puis les questions sur le poste', () => {
     const titles = [...answers(EXAMPLE_OFFER).matchAll(/<h3[^>]*>([^<]+)</g)].map(([, title]) => title);
 
-    expect(titles).toEqual(['Pratiqué au travail', 'Pratiqué en projet', 'Absent de mon CV', 'Le poste']);
+    expect(titles).toEqual([
+      'Pratiqué au travail',
+      'Pratiqué en projet',
+      'Essayé',
+      'Absent de mon CV',
+      'Le poste',
+    ]);
     expect([...answers('Symfony').matchAll(/<h3[^>]*>([^<]+)</g)].map(([, title]) => title)).toEqual([
       'Essayé',
     ]);
@@ -74,7 +80,7 @@ describe('les réponses', () => {
     const ids = (pattern: RegExp) => [...html.matchAll(pattern)].map(([, id]) => id);
 
     expect(ids(/<section class="\w+" aria-labelledby="([\w-]+)">/g)).toEqual(ids(/<h3 id="([\w-]+)">/g));
-    expect(new Set(ids(/<h3 id="([\w-]+)">/g)).size).toBe(4);
+    expect(new Set(ids(/<h3 id="([\w-]+)">/g)).size).toBe(5);
   });
 
   it('n’écrit rien entre deux réponses', () => {

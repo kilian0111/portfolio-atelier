@@ -152,7 +152,7 @@ export const SKILL_SHEET: readonly { level: Level; title: string; skills: readon
     level: 'tried',
     title: 'Essayé',
     skills: skillNames(
-      ...['express', 'symfony', 'php', 'python', 'csharp', 'android', 'ionic', 'tailwind'],
+      ...['spring-boot', 'express', 'symfony', 'php', 'python', 'csharp', 'android', 'ionic', 'tailwind'],
       ...['mysql', 'oracle', 'redis', 'neo4j', 'ansible', 'maven'],
     ),
   },
