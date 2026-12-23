@@ -1,0 +1,95 @@
+---
+import Bars from '../../components/Bars.astro';
+import Chapter from '../../components/Chapter.astro';
+import Circuit from '../../components/demos/Circuit.astro';
+import Crowd from '../../components/demos/Crowd.astro';
+import Extract from '../../components/demos/Extract.astro';
+import Pipeline from '../../components/demos/Pipeline.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { EXTRACTS } from '../../lib/extracts.ts';
+import { SCROLLY_LOAD_TEST } from '../../lib/scrolly.ts';
+---
+
+<CaseStudy
+  id="scrolly"
+  description="Scrolly, projet de fin d’études de Kilian Marmilliot : l’API en NestJS, l’hébergement, la livraison automatique et la surveillance."
+  facts={{
+    'Le projet': 'Application de recrutement, créée à quatre pour notre diplôme à Ynov Lyon',
+    'Mon rôle': 'API en binôme, infrastructure, sécurité, et du code d’interface',
+    Période: 'De janvier à août 2024 ; le site n’est plus en ligne',
+    Outils: 'NestJS, Fastify, Nuxt, PostgreSQL, Docker Swarm, Traefik, Proxmox, GitHub Actions',
+  }}
+>
+  <Fragment slot="lead">
+    Étudiants et entreprises s'y choisissaient d'un geste. J'ai écrit l'API en binôme, puis construit de quoi
+    l'héberger, la livrer et la surveiller.
+  </Fragment>
+
+  <Chapter id="trajet" title="Le trajet d'une requête">
+    <p>
+      Une seule machine est exposée à Internet : un petit serveur loué, qui ne fait que transmettre. Tout le
+      reste tourne sur mon propre serveur.
+    </p>
+    <Circuit scene="scrolly">
+      Traefik, en couleur, oriente chaque requête. Sa machine dirige aussi le Swarm, l'ensemble de conteneurs.
+    </Circuit>
+    <p>
+      Sous Proxmox, l'interface en Nuxt, l'API en NestJS et la base PostgreSQL avaient chacune leur machine
+      virtuelle. La préproduction, elle, tenait sur une seule.
+    </p>
+  </Chapter>
+
+  <Chapter id="livraison" title="Livrer sans y penser">
+    <p>
+      Chaque « push » sur la branche de développement mettait la préproduction à jour, sans que personne
+      n'intervienne.
+    </p>
+    <Pipeline>Durées réelles, rejouées cinquante fois plus vite.</Pipeline>
+    <p>
+      L'ordre a son importance : les tests et l'analyse du code passent avant la migration. Une erreur arrête
+      donc tout avant de toucher à la base de données.
+    </p>
+    <Extract code={EXTRACTS.scrollyPipeline} language="yaml">
+      Extrait abrégé de cette chaîne, que j'ai écrite pour GitHub Actions : « needs » fait attendre l'étape
+      d'avant.
+    </Extract>
+  </Chapter>
+
+  <Chapter id="charge" title="Monter en charge">
+    <p>
+      Avec Artillery, j'ai simulé une foule qui grossit : de 5 à 30 visiteurs par seconde, pendant une minute,
+      sur la liste des offres. Les 1 050 requêtes ont toutes abouti.
+    </p>
+    <Crowd test={SCROLLY_LOAD_TEST}>Un carré par requête, une colonne par seconde.</Crowd>
+    <Bars
+      rows={[
+        { label: 'La moitié des réponses, en moins de', value: 27.9, text: '27,9 ms' },
+        { label: '95 % des réponses, en moins de', value: 39.3, text: '39,3 ms', main: true },
+        { label: '99 % des réponses, en moins de', value: 47.9, text: '47,9 ms' },
+        { label: 'La plus lente', value: 97, text: '97 ms' },
+      ]}
+    >
+      Temps de réponse de l'API pendant le test.
+    </Bars>
+  </Chapter>
+
+  <Chapter id="surveillance" title="Savoir avant les autres">
+    <p>
+      Prometheus relevait les mesures de l'API et de la base, Grafana les affichait. Dès que Node.js prenait
+      du retard sur sa boucle d'événements, une alerte partait sur notre Discord. Une seconde annonçait le
+      retour à la normale.
+    </p>
+  </Chapter>
+
+  <Chapter id="incident" title="Se préparer au pire">
+    <p>
+      J'étais responsable de la sécurité : contrôle des accès, plan de reprise, et une sauvegarde chaque soir,
+      déposée en dehors de mon serveur.
+    </p>
+    <p>
+      En cas d'attaque, chacun savait déjà quoi faire. Je lisais les journaux et je bloquais l'accès. Les
+      trois autres vérifiaient les sauvegardes, prévenaient les utilisateurs et préparaient le correctif.
+      Venait ensuite une réunion, pour que cela ne se reproduise pas.
+    </p>
+  </Chapter>
+</CaseStudy>

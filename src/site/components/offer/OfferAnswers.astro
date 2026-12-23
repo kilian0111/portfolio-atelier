@@ -1,0 +1,45 @@
+---
+/** Ce que je réponds à une offre, outil par outil. */
+interface Props {
+  html: string;
+  id?: string;
+}
+
+const { html, id } = Astro.props;
+---
+
+<div id={id} class="answers" set:html={html} />
+
+<style>
+  .answers {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .answers :global(h3) {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* La réponse passe sous le nom de l'outil dès qu'elle manque de place à côté, quelle que soit la taille du texte. */
+  .answers :global(dl > div) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.5rem;
+    padding-top: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .answers :global(dt) {
+    flex: 1 1 11rem;
+    font-stretch: 106%;
+    font-weight: 650;
+  }
+
+  .answers :global(dd) {
+    flex: 999 1 14rem;
+  }
+</style>

@@ -1,0 +1,22 @@
+/* Sur le papier : toujours en clair, sans fond, sans menu ni dessin de décor. */
+@media print {
+  :root,
+  .powered {
+    color-scheme: light;
+
+    --paper: #fff;
+    --card: #fff;
+    --ink: #000;
+    --ink-soft: #333;
+  }
+
+  svg[aria-hidden],
+  .skip-link,
+  nav {
+    display: none;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+  }
+}

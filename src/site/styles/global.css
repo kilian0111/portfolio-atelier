@@ -1,0 +1,278 @@
+/*
+ * Le même dessin, deux éclairages : un plan d'atelier en clair, des lignes lumineuses en sombre.
+ * Chaque couleur porte ses deux valeurs, et « color-scheme » choisit laquelle, pour la page entière
+ * ou pour une seule de ses parties. Les navigateurs qui ignorent « light-dark() » reçoivent
+ * des règles à part : voir « lib/fallback-colors.ts ».
+ */
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#e3e7e3, #101315);
+  --card: light-dark(#f3f5f2, #191d20);
+  --ink: light-dark(#14181a, #edf0ed);
+  --ink-soft: light-dark(#3d4547, #aab3b0);
+  --line: light-dark(#b4bbb6, #3a4144);
+  --error: light-dark(#a31515, #ff8a80);
+
+  /* Le texte est toujours à l'encre. L'orange montre la pièce qui compte, le bleu trace les plans. */
+  --accent: light-dark(#d95b00, #ff8a33);
+  --trace: light-dark(#4f6b74, #74c7dd);
+
+  /* Les volumes de la machine : trois faces, leur contour, et les mêmes pour la pièce en couleur. */
+  --face-top: light-dark(#f7f9f6, #16252f);
+  --face-left: light-dark(#d3dad6, #101b23);
+  --face-right: light-dark(#bcc6c2, #0c151b);
+  --edge: light-dark(#22333a, #74c7dd);
+  --engraving: light-dark(#5f7a83, #44798b);
+  --main-top: light-dark(#f0761b, #ff9d52);
+  --main-left: light-dark(#d95b00, #d96b18);
+  --main-right: light-dark(#b54a00, #a84f0c);
+  --main-edge: light-dark(#5b2500, #ffd0a8);
+
+  /* Les deux côtés d'un qubit. */
+  --light-side: light-dark(#1a53c0, #6e9cf5);
+  --dark-side: light-dark(#c2261d, #ff5a50);
+  --between: light-dark(#6a3fd0, #b070ff);
+
+  --text: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --small: 0.9375rem;
+  --lead: clamp(1.3rem, 1.15rem + 0.75vw, 1.75rem);
+  --h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --h2: clamp(2.1rem, 1.35rem + 2.35vw, 3.6rem);
+  /* Les deux phrases du titre de l'accueil tiennent chacune sur une ligne, à toutes les largeurs. */
+  --h1: clamp(1.65rem, 8.5vw, 4.4rem);
+  /* Taille à laquelle « L'infrastructure », le plus long mot des titres, tient sur un téléphone. */
+  --longest-word: calc((100vw - 2.5rem) / 9.2);
+  --h1-page: min(var(--longest-word), clamp(2.3rem, 1.4rem + 4.4vw, 5rem));
+  --chapter: clamp(1.6rem, 1.35rem + 1vw, 2.25rem);
+
+  --side: 100%;
+  --margin: clamp(1.25rem, 5vw, 4rem);
+  --page: 78rem;
+  --measure: 38rem;
+  --space: clamp(4.5rem, 3rem + 6vw, 8rem);
+  --radius: 3px;
+}
+
+@media (min-width: 72rem) {
+  :root {
+    --side: min(27rem, 34vw);
+  }
+}
+
+@font-face {
+  font-family: Archivo;
+  src: url('../assets/archivo.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  scroll-padding-top: 1.5rem;
+}
+
+body {
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 var(--text) / 1.6 Archivo,
+    system-ui,
+    sans-serif;
+  text-rendering: optimizeLegibility;
+  /* Certaines parties vont jusqu'au bord de l'écran, sans créer de barre de défilement. */
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  /* Un mot long se coupe plutôt que de sortir d'un très petit écran. */
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: var(--h1);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: var(--h2);
+}
+
+h3 {
+  font-size: var(--h3);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--trace);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+/* Une partie vers laquelle mène un formulaire : elle est annoncée, mais ne se manipule pas. */
+section:focus-visible {
+  outline: none;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+pre {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  font:
+    0.9rem / 1.6 ui-monospace,
+    'Cascadia Code',
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre code {
+  font: inherit;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+svg,
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.page {
+  width: min(100% - 2 * var(--margin), var(--page));
+  margin-inline: auto;
+}
+
+.lead {
+  font-size: var(--lead);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.85em 1.25em;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-stretch: 112%;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover,
+.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.quiet:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Sous tension : l'atelier s'assombrit, plus encore que sur un appareil réglé en sombre, et le plan s'allume. */
+.powered {
+  color-scheme: dark;
+
+  --paper: light-dark(#fbfaf4, #070a12);
+  --card: light-dark(#fff, #0e1520);
+  --line: light-dark(#c9ccc4, #2b3a47);
+  --grid: light-dark(transparent, rgb(116 199 221 / 7%));
+
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 2.5rem,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 2.5rem 100%,
+    var(--paper);
+  color: var(--ink);
+}
+
+/* Présent dans la page, absent de l'écran. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--margin);
+  top: 0;
+  z-index: 3;
+  padding: 0.6em 1em;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-110%);
+}
+
+.skip-link:focus {
+  transform: none;
+}

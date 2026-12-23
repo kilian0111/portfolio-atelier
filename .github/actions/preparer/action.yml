@@ -1,0 +1,32 @@
+name: Préparer le projet
+description: Installe Node.js, les dépendances et, si besoin, un navigateur de test.
+
+inputs:
+  navigateur:
+    description: 'Navigateur de Playwright à installer : chromium, firefox ou webkit'
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - run: npm ci
+      shell: bash
+
+    # Le premier miroir d'Ubuntu est parfois très lent (12 Mo en 3 minutes) : le second essai s'en passe.
+    - if: inputs.navigateur != ''
+      run: |
+        installer() { sudo env "PATH=$PATH" timeout "$1" npx playwright install-deps "$NAVIGATEUR"; }
+        if ! installer 120; then
+          sudo sed -i '/priority:1$/d' /etc/apt/apt-mirrors.txt
+          sudo dpkg --configure -a
+          installer 420
+        fi
+        npx playwright install "$NAVIGATEUR"
+      shell: bash
+      env:
+        NAVIGATEUR: ${{ inputs.navigateur }}

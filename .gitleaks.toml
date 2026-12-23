@@ -1,0 +1,9 @@
+# Recherche de secrets dans l'historique : tâche « Secrets oubliés dans l'historique » de ci.yml.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Nom public d'un échange de clés de TLS 1.3, pris pour une clé secrète"
+targetRules = ["generic-api-key"]
+regexes = ['''^X25519MLKEM768$''']

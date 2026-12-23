@@ -1,0 +1,76 @@
+---
+import { SITE } from '../../shared/site.ts';
+import { pagePath } from '../lib/page-path.ts';
+
+const links = [
+  { href: '/#preuves', label: 'Preuves' },
+  { href: '/offre', label: 'Votre offre' },
+  { href: '/lead-tech', label: 'Lead tech' },
+  { href: '/cv', label: 'CV' },
+  { href: '/contact', label: 'Contact' },
+];
+const currentPath = pagePath(Astro.url.pathname);
+const isCurrent = (href: string) => (href === currentPath ? 'page' : undefined);
+---
+
+<header class="page header">
+  <a class="name" href="/" aria-current={isCurrent('/')}>
+    {SITE.author}
+  </a>
+  <nav aria-label="Navigation principale">
+    <ul>
+      {links.map(({ href, label }) => (
+        <li>
+          <a href={href} aria-current={isCurrent(href)}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+  }
+
+  .name {
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(1.1rem, 5vw, 1.5rem);
+  }
+
+  nav a {
+    display: block;
+    padding-block: 0.35rem;
+    text-decoration: none;
+  }
+
+  /* Sur un téléphone, les cinq entrées tiennent sur une seule ligne. */
+  @media (width < 28rem) {
+    nav {
+      font-size: var(--small);
+    }
+
+    ul {
+      column-gap: 0.75rem;
+    }
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+</style>

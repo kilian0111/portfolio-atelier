@@ -1,0 +1,9 @@
+{
+  "singleQuote": true,
+  "printWidth": 110,
+  "plugins": ["prettier-plugin-astro"],
+  "overrides": [
+    { "files": "*.astro", "options": { "parser": "astro" } },
+    { "files": ["*.jsonc", "tsconfig.json"], "options": { "trailingComma": "none" } }
+  ]
+}

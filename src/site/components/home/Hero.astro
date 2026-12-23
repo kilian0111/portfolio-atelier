@@ -1,0 +1,93 @@
+---
+/** Le haut de l'accueil : qui, quoi, où et quand, avant toute chose. */
+import { FONT_KILOBYTES, THIS_SITE } from '../../lib/weight.ts';
+import Cartouche from '../Cartouche.astro';
+import Dimension from './Dimension.astro';
+import Note from './Note.astro';
+
+const facts = {
+  'Je cherche': 'Un CDI de développeur full-stack',
+  Où: 'Région lyonnaise, sur place, hybride ou à distance',
+  Quand: 'Sous un à trois mois',
+  'J’ai pratiqué': 'Java, Spring, Vue.js, SQL Server, TypeScript, NestJS, Docker',
+};
+---
+
+<section class="hero" aria-labelledby="accroche">
+  <Dimension file="Hero.astro" />
+  <p class="role">Développeur full-stack, du code jusqu'au réseau</p>
+  <h1 id="accroche">
+    J'apprends vite. <br />
+    Voici les preuves.
+  </h1>
+  <p class="lead">
+    Trois ans de développement en entreprise, en Java et en Vue.js. Puis deux ans à gérer l'infrastructure
+    d'un lycée, un métier appris en l'exerçant. Je cherche maintenant une équipe où développer.
+  </p>
+  <p class="actions">
+    <a class="button" href="/cv">
+      Voir mon CV
+    </a>
+    <a class="button quiet" href="/contact">
+      M'écrire
+    </a>
+  </p>
+  <p>
+    Vous avez une offre ? <a href="#offre">Comparez-la à mon parcours</a>. <br />
+    Vous dirigez l'équipe ? <a href="/lead-tech">Voyez comment je choisis</a>.
+  </p>
+  <Cartouche facts={facts} class="facts" />
+  <Note>
+    Cette page : {THIS_SITE.kilobytes} Ko, {THIS_SITE.requests} fichiers, aucun script. Une seule police,
+    réduite aux lettres du français, en prend {FONT_KILOBYTES}.
+  </Note>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    align-content: center;
+    gap: 1.5rem;
+    padding-block: clamp(1.5rem, 5vw, 3rem) 3rem;
+  }
+
+  .role {
+    font-size: var(--h3);
+    font-stretch: 112%;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .lead {
+    max-width: 36rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 0.4rem;
+  }
+
+  .facts {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .hero {
+      min-height: calc(100svh - 5rem);
+      padding-top: 0;
+    }
+
+    /* Le titre tient sur deux lignes, à côté de la machine. */
+    h1 {
+      font-size: clamp(2.7rem, 4.5vw, 4.1rem);
+    }
+  }
+</style>

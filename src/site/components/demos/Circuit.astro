@@ -1,0 +1,177 @@
+---
+/** Une maquette à essayer : on choisit un voyage, le paquet part, et l'on voit où il arrive. */
+import { line, project } from '../../lib/isometric.ts';
+import { SCENES, type Scenario, type Scene, type SceneName } from '../../lib/scenes.ts';
+import Strokes from '../machine/Strokes.astro';
+import Choices from './Choices.astro';
+
+interface Props {
+  scene: SceneName;
+}
+
+const { scene: name } = Astro.props;
+const { frame, invitation, ground, objects, labels, scenarios }: Scene = SCENES[name];
+
+const TICK = 'M-4 .5l3 3 5-6.5';
+const CROSS = 'M-3.5 -3.5l7 7m0-7l-7 7';
+const states = scenarios.map((scenario: Scenario, index) => ({
+  ...scenario,
+  state: `state state-${index + 1}`,
+}));
+---
+
+<figure class="demo">
+  <svg viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`} aria-hidden="true" focusable="false">
+    <Strokes strokes={ground} />
+    {states.map(({ state, legs, ground: own = [] }) => (
+      <g class={state}>
+        <Strokes strokes={own} />
+        {legs.map(({ rank, stops }) => (
+          <>
+            <path class={`trail step-${rank}`} d={line(...stops)} pathLength="100" />
+            <path class={`packet step-${rank}`} d={line(...stops)} pathLength="100" />
+          </>
+        ))}
+      </g>
+    ))}
+    <Strokes strokes={objects} />
+    {states.map(({ state, signs, objects: own = [] }) => (
+      <g class={state}>
+        <Strokes strokes={own} />
+        {signs.map(({ at, after, good }) => {
+          const [x, y] = project(at);
+          return (
+            <g class:list={['sign', `step-${after + 1}`, { good }]} transform={`translate(${x} ${y})`}>
+              <circle r="9" />
+              <path d={good ? TICK : CROSS} />
+            </g>
+          );
+        })}
+      </g>
+    ))}
+    {labels.map(({ text, x, y, anchor }) => (
+      <text x={x} y={y} text-anchor={anchor}>
+        {text}
+      </text>
+    ))}
+  </svg>
+  <Choices name={name} invitation={invitation} choices={scenarios} />
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  .trail,
+  .packet {
+    fill: none;
+    stroke: var(--accent);
+    stroke-linejoin: round;
+  }
+
+  .trail {
+    stroke-width: 3;
+    stroke-dasharray: 100;
+  }
+
+  /* Un tiret presque sans longueur, au bout arrondi : c'est un point, qui suit le tracé. */
+  .packet {
+    stroke-width: 11;
+    stroke-linecap: round;
+    stroke-dasharray: 0.01 200;
+    opacity: 0;
+  }
+
+  circle {
+    fill: var(--error);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+
+  .sign path {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.4;
+  }
+
+  .good circle {
+    fill: var(--ink);
+  }
+
+  text {
+    fill: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  /* Le dessin rétrécit avec l'écran : ses noms grandissent d'autant, pour rester lisibles. */
+  @media (width < 40rem) {
+    text {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .trail,
+    .packet {
+      animation-duration: 0.9s;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+      animation-fill-mode: backwards;
+    }
+
+    .trail {
+      animation-name: draw;
+    }
+
+    .packet {
+      animation-name: travel;
+    }
+
+    .sign {
+      animation-name: appear;
+      animation-duration: 0.15s;
+      animation-fill-mode: backwards;
+    }
+
+    /* Une étape part quand la précédente est arrivée. */
+    .step-1 {
+      animation-delay: 0.2s;
+    }
+
+    .step-2 {
+      animation-delay: 1.1s;
+    }
+
+    .step-3 {
+      animation-delay: 2s;
+    }
+
+    .step-4 {
+      animation-delay: 2.9s;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  @keyframes travel {
+    from {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    to {
+      opacity: 1;
+      stroke-dashoffset: -100;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

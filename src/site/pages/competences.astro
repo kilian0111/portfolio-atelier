@@ -1,0 +1,81 @@
+---
+import Chapter from '../components/Chapter.astro';
+import Wiring from '../components/Wiring.astro';
+import Document from '../layouts/Document.astro';
+
+/** Écrits en équipe, et publics avant ce site. */
+const school = [
+  {
+    name: 'Une messagerie en Java',
+    when: 'IUT, de novembre 2021 à février 2022',
+    text: 'Des fenêtres en JavaFX, un serveur qui garde une connexion ouverte par personne, une base PostgreSQL. Et un pierre-feuille-ciseaux, pour jouer entre deux messages.',
+  },
+  {
+    name: 'Yconnect, une messagerie sur le Web',
+    when: 'Ynov, de mars à juin 2023',
+    text: 'L’API à deux, avec Koa, MongoDB et Socket.IO, documentée avec Swagger. Les écrans à trois, avec Vue 3 et Vuetify.',
+  },
+  {
+    name: 'Une API complète, à rendre',
+    when: 'Ynov, mars 2024',
+    text: 'Express et MongoDB, un cache Redis, des rôles, des jetons de connexion, et Docker Compose pour lancer le tout.',
+  },
+];
+---
+
+<Document
+  title="Où j’ai appris quoi : les compétences de Kilian Marmilliot"
+  heading="Où j'ai appris quoi"
+  description="Java, Vue.js, Docker, réseau : la carte des outils pratiqués par Kilian Marmilliot, de l’étape où il les a appris à la dernière où ils ont servi."
+>
+  <Fragment slot="lead">
+    Un fil par outil. Il part de l'étape où je l'ai appris, et s'arrête à la dernière où je m'en suis servi.
+  </Fragment>
+
+  <div class="map">
+    <Wiring />
+  </div>
+
+  <Chapter id="ecole" title="Ce que l'école a laissé">
+    <p>
+      Le plus grand de mes projets d'études est <a href="/projets/scrolly">Scrolly</a>. Trois autres ont
+      compté avant lui, tous écrits en équipe :
+    </p>
+    <dl>
+      {school.map(({ name, when, text }) => (
+        <div>
+          <dt>{name}</dt>
+          <dd class="soft">{when}</dd>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
+  </Chapter>
+
+  <Chapter id="absents" title="Ce qui n'y est pas">
+    <p>
+      Cette carte ne montre que ce qui m'a servi. Spring Boot, Angular ou Kubernetes n'y sont pas : je ne les
+      ai jamais utilisés. <a href="/offre">Collez votre annonce</a>, et la page vous le dira outil par outil.
+    </p>
+  </Chapter>
+</Document>
+
+<style>
+  .map {
+    padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  dl {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  dt {
+    font-stretch: 108%;
+    font-weight: 650;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

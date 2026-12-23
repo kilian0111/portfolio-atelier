@@ -1,0 +1,61 @@
+---
+/** 60 × 30 carrés : 1 800 réseaux, dessinés par un seul motif répété. */
+const COLUMNS = 60;
+const ROWS = 30;
+const CELL = 10;
+const highlighted = { column: 41, row: 12 };
+---
+
+<figure>
+  <svg
+    class="wipe"
+    viewBox={`0 0 ${COLUMNS * CELL - 2} ${ROWS * CELL - 2}`}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <pattern id="networks" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
+        <rect class="network" width={CELL - 2} height={CELL - 2} rx="1"></rect>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#networks)"></rect>
+    <rect
+      class="mine"
+      x={highlighted.column * CELL - 3}
+      y={highlighted.row * CELL - 3}
+      width={CELL + 4}
+      height={CELL + 4}
+      rx="2"
+    ></rect>
+  </svg>
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .network {
+    fill: var(--accent);
+    opacity: 0.38;
+  }
+
+  .mine {
+    fill: var(--accent);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+
+  figcaption {
+    font-size: var(--small);
+  }
+</style>

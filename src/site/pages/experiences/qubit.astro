@@ -1,0 +1,346 @@
+---
+import {
+  boardSize,
+  drawSaber,
+  MEASURES,
+  PAIRS,
+  PLANET,
+  WAITING_MEASURES,
+  WAITING_PAIRS,
+} from '../../../experiences/qubit/picture.ts';
+import { ANGLE } from '../../../experiences/qubit/qubit.ts';
+import Chapter from '../../components/Chapter.astro';
+import Document from '../../layouts/Document.astro';
+
+const { center, radius } = PLANET;
+const size = 2 * center;
+const board = ({ width, height }: { width: number; height: number }) => `0 0 ${width} ${height}`;
+---
+
+<Document
+  title="Un qubit, deux côtés : une expérience de Kilian Marmilliot"
+  heading="Un qubit, deux côtés"
+  description="Une expérience pour comprendre le qubit : réglez-le entre ses deux valeurs, mesurez-le cent fois, puis testez la sécurité de votre connexion."
+  powered
+>
+  <Fragment slot="lead">
+    Un bit vaut 0 ou 1. Un qubit peut être un mélange des deux, jusqu'à ce qu'on le mesure. Les amateurs de
+    Star Wars les appelleront le côté lumineux et le côté obscur.
+  </Fragment>
+
+  <div class="qubit">
+    <div class="experience">
+      <svg class="planet" viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
+        <circle class="dark-side" cx={center} cy={center} r={radius}></circle>
+        <path
+          class="light-side"
+          d={`M${center - radius} ${center}a${radius} ${radius} 0 0 1 ${2 * radius} 0z`}
+        ></path>
+        <ellipse class="equator" cx={center} cy={center} rx={radius} ry={radius / 4}></ellipse>
+        <g id="saber" set:html={drawSaber(ANGLE.default)} />
+      </svg>
+
+      <form action="/experiences/qubit/mesure#resultat">
+        <label for="angle">De quel côté penche le qubit ?</label>
+        <input
+          id="angle"
+          name="angle"
+          type="range"
+          min={ANGLE.min}
+          max={ANGLE.max}
+          step="5"
+          value={ANGLE.default}
+        />
+        <p class="sides" aria-hidden="true">
+          <span>Côté lumineux</span>
+          <span>Côté obscur</span>
+        </p>
+        <input type="hidden" id="essai" name="essai" value="1" />
+        <button class="button" type="submit">
+          Mesurer cent fois
+        </button>
+      </form>
+
+      <section id="resultat" class="results" tabindex="-1" aria-label="Résultat">
+        <svg
+          id="measures"
+          class="board"
+          viewBox={board(boardSize(MEASURES))}
+          aria-hidden="true"
+          set:html={WAITING_MEASURES}
+        />
+        <p id="verdict">Cent qubits identiques attendent. Réglez le sabre, puis mesurez-les.</p>
+      </section>
+    </div>
+
+    <Chapter id="hasard" title="Un hasard bien réglé">
+      <p>
+        Chaque point est un qubit neuf, préparé avec le même réglage. La mesure ne répond jamais « un peu des
+        deux » : c'est lumineux, un anneau bleu, ou obscur, un disque rouge.
+      </p>
+      <p>
+        Recommencez sans rien toucher : les points changent de place, la proportion reste. C'est tout ce qu'on
+        peut savoir d'un qubit.
+      </p>
+    </Chapter>
+
+    <Chapter id="intrication" title="Deux qubits liés">
+      <p>
+        Deux qubits peuvent être liés : on les dit intriqués. En voici vingt paires, un qubit en haut, son
+        jumeau en bas.
+      </p>
+      <svg
+        id="pairs"
+        class="board"
+        viewBox={board(boardSize(PAIRS))}
+        aria-hidden="true"
+        set:html={WAITING_PAIRS}
+      />
+      <p>
+        Seul, chacun semble répondre au hasard. Ensemble, ils donnent toujours la même réponse, quelle que
+        soit la distance qui les sépare. Ils ne peuvent pourtant pas s'en servir pour s'envoyer un message.
+      </p>
+    </Chapter>
+
+    <Chapter id="connexion" title="Et votre connexion ?">
+      <p>
+        Un ordinateur quantique assez puissant retrouverait la clé de beaucoup de connexions actuelles. Il
+        n'existe pas encore, mais une conversation enregistrée aujourd'hui pourrait être lue ce jour-là. Les
+        navigateurs changent donc déjà de méthode. Le vôtre est-il prêt ?
+      </p>
+      <p id="connection" class="answer">
+        <a class="button quiet" href="/experiences/qubit/mesure#connexion">
+          Tester ma connexion
+        </a>
+      </p>
+      <p>
+        La nouvelle méthode s'appelle ML-KEM. Son premier nom était Kyber, comme les cristaux des sabres
+        laser.
+      </p>
+    </Chapter>
+
+    <Chapter id="honnete" title="Pour être honnête">
+      <p>
+        Je débute sur ce sujet : je suis l'actualité quantique, surtout côté sécurité. Cette page est une
+        simulation : un serveur ordinaire calcule les probabilités, puis tire au sort. Rien de ce que vous
+        réglez n'est gardé.
+      </p>
+    </Chapter>
+  </div>
+</Document>
+
+<style>
+  .qubit {
+    --accent: var(--between);
+  }
+
+  .experience {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem clamp(2.5rem, 5vw, 4.5rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+    /* Le curseur du réglage devient l'horloge du sabre : voir plus bas. */
+    timeline-scope: --angle;
+  }
+
+  .planet {
+    width: min(100%, 24rem);
+  }
+
+  .dark-side {
+    fill: #2a0f14;
+  }
+
+  .light-side {
+    fill: #dbe6fb;
+  }
+
+  .equator {
+    fill: none;
+    stroke: var(--between);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 5;
+  }
+
+  .planet :global(line) {
+    stroke: currentcolor;
+    stroke-linecap: round;
+  }
+
+  .planet :global(.halo) {
+    stroke-width: 26;
+    opacity: 0.28;
+  }
+
+  .planet :global(.blade) {
+    stroke-width: 13;
+  }
+
+  .planet :global(.core) {
+    stroke: #fff;
+    stroke-width: 5;
+  }
+
+  .planet :global(.hilt) {
+    stroke: #8f99a6;
+    stroke-width: 15;
+    stroke-linecap: butt;
+  }
+
+  form {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  label {
+    font-size: var(--h3);
+    font-stretch: 112%;
+    font-weight: 650;
+  }
+
+  .sides {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    color: var(--ink-soft);
+    font-size: var(--small);
+  }
+
+  .button {
+    margin-top: 0.75rem;
+  }
+
+  input {
+    --bar: #6e9cf5, #b070ff, #ff4d4d;
+    --thumb: var(--ink);
+    --ring: var(--paper);
+
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    /* Fait de la barre le cadre dans lequel le navigateur suit le curseur. */
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--bar)) center / 100% 0.5rem no-repeat;
+    cursor: pointer;
+  }
+
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 4px solid var(--ring);
+    border-radius: 50%;
+    background: var(--thumb);
+    view-timeline: --angle inline;
+  }
+
+  input::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 4px solid var(--ring);
+    border-radius: 50%;
+    background: var(--thumb);
+  }
+
+  /* En contraste élevé, le navigateur efface les dégradés : la barre prend la couleur du texte. */
+  @media (forced-colors: active) {
+    input {
+      --bar: CanvasText, CanvasText;
+      --thumb: CanvasText;
+      --ring: Canvas;
+
+      forced-color-adjust: none;
+    }
+  }
+
+  .results {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .board {
+    width: 100%;
+    max-width: 38rem;
+  }
+
+  .results p,
+  .answer {
+    font-size: var(--h3);
+    line-height: 1.4;
+  }
+
+  .answer .button {
+    font-size: var(--text);
+  }
+
+  .board :global(.waiting) {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+  }
+
+  .board :global(.light) {
+    fill: none;
+    stroke: var(--light-side);
+    stroke-width: 3;
+  }
+
+  .board :global(.dark) {
+    fill: var(--dark-side);
+  }
+
+  .board :global(.link) {
+    fill: none;
+    stroke: var(--between);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 4;
+  }
+
+  @media (min-width: 62rem) {
+    .experience {
+      grid-template: auto 1fr / 24rem minmax(0, 1fr);
+    }
+
+    .planet {
+      grid-row: 1 / 3;
+    }
+
+    /* En arrivant sur le résultat, garde le réglage et le sabre à l'écran. */
+    .results {
+      scroll-margin-top: 16rem;
+    }
+  }
+
+  /* Le sabre suit le curseur en direct, sans script : il tourne à mesure que le curseur traverse sa barre. */
+  @supports (animation-timeline: view()) {
+    .planet :global(.saber) {
+      transform-origin: 130px 130px;
+      /* Propriétés séparées : réunies par la compression du CSS, elles seraient refusées par Chrome. */
+      animation-name: turn;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --angle;
+      animation-range: entry 100% exit 0%;
+    }
+  }
+
+  @keyframes turn {
+    from {
+      color: #ff4d4d;
+      transform: rotate(180deg);
+    }
+
+    50% {
+      color: #b070ff;
+    }
+
+    to {
+      color: #6e9cf5;
+      transform: rotate(0deg);
+    }
+  }
+</style>

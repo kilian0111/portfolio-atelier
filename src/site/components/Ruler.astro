@@ -1,0 +1,124 @@
+---
+/** Une cote, comme sur un dessin technique : la partie mesurée en couleur, sa valeur, et la règle graduée. */
+import { layOutRuler, type Measure } from '../lib/ruler.ts';
+
+interface Props extends Measure {
+  /** Valeur écrite sur la cote. La légende doit la répéter : le dessin est muet pour un lecteur d'écran. */
+  value: string;
+}
+
+const { value, ...measure } = Astro.props;
+const { end, middle, fits, segments, length, dashes } = layOutRuler(measure);
+const ARROW = 'M0 36l10 -3.5v7z';
+---
+
+<figure>
+  <svg class="scale" width="100%" height="76" aria-hidden="true" focusable="false">
+    {fits ? (
+      <text class="middle" x={middle} y="24">
+        {value}
+      </text>
+    ) : (
+      <text x={end} y="43" dx="12">
+        {value}
+      </text>
+    )}
+    <path class="line" d="M.5 28v20"></path>
+    <line class="line" x1="0" x2={end} y1="36" y2="36"></line>
+    <path d={ARROW}></path>
+    <svg x={end} overflow="visible">
+      <path class="line" d="M-.5 28v20"></path>
+      <path d={ARROW} transform="scale(-1 1)"></path>
+    </svg>
+    <g class="bar">
+      {segments.map(({ x, width }) => (
+        <rect class="measured" x={x} y="50" width={width} height="12" />
+      ))}
+    </g>
+    <line class="line" x1="0" x2="100%" y1="62.5" y2="62.5"></line>
+    <line
+      class="graduations"
+      x1="0"
+      x2="100%"
+      y1="68"
+      y2="68"
+      pathLength={length}
+      stroke-dasharray={dashes}
+    ></line>
+  </svg>
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  svg {
+    overflow: visible;
+  }
+
+  text {
+    fill: var(--ink);
+    font-size: 1.45rem;
+    font-stretch: 118%;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+
+  .middle {
+    text-anchor: middle;
+  }
+
+  path {
+    fill: var(--edge);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1;
+  }
+
+  .measured {
+    fill: var(--accent);
+    /* Sépare deux étapes qui se suivent. */
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+
+  .graduations {
+    stroke: var(--edge);
+    stroke-width: 10;
+  }
+
+  /* La partie mesurée s'allonge jusqu'à sa cote pendant qu'on descend. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .scale {
+        view-timeline-name: --scale;
+      }
+
+      .bar {
+        animation-name: lengthen;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --scale;
+        animation-range: entry 100% cover 35%;
+      }
+    }
+  }
+
+  @keyframes lengthen {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  figcaption {
+    font-size: var(--small);
+  }
+</style>

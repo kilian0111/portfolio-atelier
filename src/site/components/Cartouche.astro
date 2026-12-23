@@ -1,0 +1,45 @@
+---
+/** Un cartouche, comme au coin d'un dessin technique : l'essentiel en quelques cases. */
+interface Props {
+  facts: Readonly<Record<string, string>>;
+  class?: string;
+}
+
+const { facts, class: className, ...styles } = Astro.props;
+---
+
+<dl class={className} {...styles}>
+  {Object.entries(facts).map(([name, value]) => (
+    <div>
+      <dt class="soft">{name}</dt>
+      <dd>{value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1px;
+    padding: 1px;
+  }
+
+  /* Chaque case est cernée d'un filet, qui se confond avec celui de ses voisines. */
+  div {
+    padding: 0.7rem 0.95rem 0.8rem;
+    outline: 1px solid var(--edge);
+    background: var(--paper);
+    line-height: 1.4;
+  }
+
+  dt {
+    font-size: 0.875rem;
+  }
+
+  dd {
+    margin: 0;
+    font-stretch: 104%;
+    font-weight: 600;
+  }
+</style>

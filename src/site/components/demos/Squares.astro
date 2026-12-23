@@ -1,0 +1,35 @@
+---
+/** Un carré par unité : la quantité se voit avant de se lire. */
+import { DASHES, type Squares } from '../../lib/crowd.ts';
+
+interface Props {
+  squares: Squares;
+  main?: boolean;
+}
+
+const { squares, main = false } = Astro.props;
+---
+
+<svg
+  class:list={['wipe', { main }]}
+  viewBox={`0 0 ${squares.width} ${squares.height}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={squares.d} stroke-width={DASHES.width} stroke-dasharray={DASHES.pattern} />
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--trace);
+  }
+
+  .main path {
+    stroke: var(--accent);
+  }
+</style>

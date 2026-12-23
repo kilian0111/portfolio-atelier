@@ -1,0 +1,23 @@
+---
+import Bench from '../components/home/Bench.astro';
+import Career from '../components/home/Career.astro';
+import Contact from '../components/home/Contact.astro';
+import Offer from '../components/home/Offer.astro';
+import Questions from '../components/home/Questions.astro';
+import Workshop from '../components/home/Workshop.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Kilian Marmilliot, développeur full-stack en région lyonnaise"
+  description="Développeur full-stack : trois ans de Java et de Vue.js en entreprise, puis deux ans à gérer l’infrastructure d’un lycée. Kilian Marmilliot cherche un CDI en région lyonnaise."
+>
+  <Bench />
+  <div class="powered">
+    <Offer />
+    <Workshop />
+  </div>
+  <Career />
+  <Questions />
+  <Contact />
+</Base>

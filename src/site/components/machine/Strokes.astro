@@ -1,0 +1,73 @@
+---
+/** Les traits d'un dessin de la machine : des faces, des gravures, un voyant. */
+import type { Stroke } from '../../lib/strokes.ts';
+
+interface Props {
+  strokes: readonly Stroke[];
+}
+
+const { strokes } = Astro.props;
+---
+
+{strokes.map(({ kind, main, d }) => (
+  <path class:list={[kind, { main }]} d={d} />
+))}
+
+<style>
+  path {
+    stroke: var(--edge);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .top {
+    fill: var(--face-top);
+  }
+
+  .left {
+    fill: var(--face-left);
+  }
+
+  .right {
+    fill: var(--face-right);
+  }
+
+  .main {
+    stroke: var(--main-edge);
+  }
+
+  .main.top {
+    fill: var(--main-top);
+  }
+
+  .main.left {
+    fill: var(--main-left);
+  }
+
+  .main.right {
+    fill: var(--main-right);
+  }
+
+  .trace,
+  .dashed,
+  .light {
+    fill: none;
+  }
+
+  .trace,
+  .dashed {
+    stroke: var(--engraving);
+    stroke-linecap: round;
+  }
+
+  .dashed {
+    stroke-dasharray: 4 5;
+  }
+
+  /* Le voyant du plateau : éteint, il se confond avec le plan. */
+  .light {
+    stroke: var(--rim, var(--accent));
+    stroke-width: 2;
+  }
+</style>

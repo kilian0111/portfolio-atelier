@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <title>Contact – Kilian Marmilliot</title>
+  </head>
+  <body>
+    <p id="form-status" role="alert" hidden></p>
+    <form action="/api/contact" method="post">
+      <input id="name" name="name" aria-describedby="name-error" />
+      <p id="name-error" hidden></p>
+      <input id="email" name="email" aria-describedby="email-error" />
+      <p id="email-error" hidden></p>
+      <textarea id="message" name="message" aria-describedby="message-hint message-error"></textarea>
+      <p id="message-hint">Entre 20 et 3000 caractères.</p>
+      <p id="message-error" hidden></p>
+      <input id="website" name="website" tabindex="-1" autocomplete="off" />
+      <button>Envoyer</button>
+    </form>
+  </body>
+</html>

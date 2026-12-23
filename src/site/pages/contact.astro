@@ -1,0 +1,168 @@
+---
+import { CONTACT_LIMITS, RETENTION_MONTHS, TRAP_FIELD } from '../../shared/contact-form.ts';
+import { SITE } from '../../shared/site.ts';
+import Base from '../layouts/Base.astro';
+
+const { name, email, message } = CONTACT_LIMITS;
+---
+
+<Base
+  title="Écrire à Kilian Marmilliot"
+  description="Un formulaire pour écrire à Kilian Marmilliot. Trois champs, aucun cookie, et une réponse par e-mail."
+>
+  <div class="page layout">
+    <header>
+      <h1>M'écrire</h1>
+      <p class="lead">Un poste à pourvoir, une question sur un projet ? Je vous réponds par e-mail.</p>
+      <p>
+        Vous préférez LinkedIn ? <a href={SITE.linkedin}>Mon profil est ici</a>.
+      </p>
+    </header>
+
+    <form action="/api/contact" method="post">
+      <p id="form-status" class="status" role="alert" hidden></p>
+
+      <div class="field">
+        <label for="name">Votre nom</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          required
+          minlength={name.min}
+          maxlength={name.max}
+          aria-describedby="name-error"
+        />
+        <p id="name-error" class="error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Votre adresse e-mail</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          maxlength={email.max}
+          aria-describedby="email-error"
+        />
+        <p id="email-error" class="error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="message">Votre message</label>
+        <textarea
+          id="message"
+          name="message"
+          rows="8"
+          required
+          minlength={message.min}
+          maxlength={message.max}
+          aria-describedby="message-hint message-error"
+        ></textarea>
+        <p id="message-hint" class="hint soft">
+          De {message.min} à {message.max.toLocaleString('fr-FR')} caractères.
+        </p>
+        <p id="message-error" class="error" hidden></p>
+      </div>
+
+      {/* Piège à robots : ni à l'écran, ni au clavier, ni dans les lecteurs d'écran. */}
+      <div class="visually-hidden" aria-hidden="true">
+        <label for={TRAP_FIELD}>Laissez ce champ vide</label>
+        <input id={TRAP_FIELD} name={TRAP_FIELD} type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <p class="hint soft">
+        Votre nom, votre adresse et votre message me servent à vous répondre, et à rien d'autre. Ils sont
+        effacés au bout de {RETENTION_MONTHS} mois. <a href="/confidentialite">En savoir plus</a>
+      </p>
+
+      <button class="button" type="submit">
+        Envoyer le message
+      </button>
+    </form>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  header {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  h1 {
+    font-size: var(--h1-page);
+    line-height: 1;
+  }
+
+  form {
+    display: grid;
+    justify-items: start;
+    gap: 1.75rem;
+    max-width: var(--measure);
+  }
+
+  .field {
+    display: grid;
+    gap: 0.45rem;
+    width: 100%;
+  }
+
+  label {
+    font-stretch: 108%;
+    font-weight: 650;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: inherit;
+    font: inherit;
+  }
+
+  textarea {
+    min-height: 10rem;
+    resize: vertical;
+  }
+
+  [aria-invalid] {
+    border-color: var(--error);
+  }
+
+  .hint,
+  .error {
+    font-size: var(--small);
+    line-height: 1.5;
+  }
+
+  .error {
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .status {
+    padding: 1rem 1.2rem;
+    border: 2px solid var(--error);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  @media (min-width: 72rem) {
+    .layout {
+      grid-template-columns: var(--side) minmax(0, 1fr);
+    }
+  }
+</style>

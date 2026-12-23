@@ -1,0 +1,241 @@
+---
+/** La carte des compétences : un fil par outil, d'une étape à l'autre. Un choix n'en garde qu'une, sans script. */
+import type { Level } from '../../offer/topic.ts';
+import { STAGES, TOOL_COUNT, WIRING } from '../lib/wiring.ts';
+import Choices from './demos/Choices.astro';
+import Legend from './offer/Legend.astro';
+
+const MEANING: Readonly<Partial<Record<Level, string>>> = {
+  work: 'au travail',
+  project: 'en projet',
+  tried: 'vu en cours',
+};
+
+/** Une espace insécable garde le nombre et son mot sur la même ligne. */
+const summary = (when: string, tools: number) => `${when}, ${tools}\u00A0outils.`;
+
+const choices = [
+  { name: 'Tout le parcours', result: summary('2019 – 2026', TOOL_COUNT) },
+  ...STAGES.map(({ name, when, tools }) => ({ name, result: summary(when, tools) })),
+];
+---
+
+<div class="wiring">
+  <Choices
+    name="etape"
+    invitation="Choisissez une étape : la carte ne garde que ce qui y a servi."
+    choices={choices}
+  />
+  <Legend signs={MEANING} />
+  <table>
+    <caption>
+      <span class="visually-hidden">Où j'ai appris, puis pratiqué, chaque outil</span>
+    </caption>
+    <thead>
+      <tr>
+        <td></td>
+        {STAGES.map(({ name }) => (
+          <th scope="col">
+            <span>{name}</span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    {WIRING.map(({ title, rows }) => (
+      <tbody>
+        <tr class="part">
+          <th scope="rowgroup" colspan={STAGES.length + 1}>
+            {title}
+          </th>
+        </tr>
+        {rows.map(({ name, page, cells }) => (
+          <tr class="tool">
+            <th scope="row">{page ? <a href={page}>{name}</a> : name}</th>
+            {cells.map(({ level, wire }) => (
+              <td class:list={[level, wire]}>
+                {level && <span class="visually-hidden">{MEANING[level]}</span>}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</div>
+
+<style>
+  .wiring {
+    --choice: 9.5rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    container-type: inline-size;
+  }
+
+  table {
+    font-size: var(--small);
+    line-height: 1.3;
+  }
+
+  thead td {
+    width: 25%;
+  }
+
+  /* Les étapes restent en vue pendant qu'on descend la carte. */
+  thead > tr > * {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.8rem 0.25rem;
+    background: var(--paper);
+  }
+
+  thead th {
+    width: 12.5%;
+    font-stretch: 108%;
+    font-weight: 650;
+    text-align: center;
+  }
+
+  .part th {
+    padding: 2rem 0 0.4rem;
+    border-bottom: 2px solid var(--edge);
+    font-size: var(--h3);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .tool th {
+    padding: 0.42rem 0.75rem 0.42rem 0;
+    font-weight: 500;
+  }
+
+  .tool a {
+    text-decoration-color: var(--accent);
+  }
+
+  /* De haut en bas : le signe, un disque qui cache le fil dessous, le fil, puis l'axe de l'étape. */
+  .tool td {
+    --none: linear-gradient(transparent 0 0);
+    --wire: var(--none);
+    --copper: var(--trace);
+    --axis: repeating-linear-gradient(var(--line) 0 3px, transparent 3px 8px) 50% 0 / 1px 100% no-repeat;
+
+    padding: 0;
+    background: var(--sign, var(--none)), var(--hole, var(--none)), var(--wire), var(--axis);
+    font-size: 1.35rem;
+    /* Signes et fils portent du sens : on les garde en contraste élevé. */
+    forced-color-adjust: none;
+  }
+
+  .tool td:is(.work, .project, .tried) {
+    --hole: radial-gradient(circle closest-side, var(--paper) 94%, transparent) 50% / 0.8em 0.8em no-repeat;
+  }
+
+  .tool .start {
+    --wire: linear-gradient(90deg, transparent 50%, var(--copper) 0) 0 50% / 100% 2px no-repeat;
+  }
+
+  .tool .through {
+    --wire: linear-gradient(var(--copper) 0 0) 0 50% / 100% 2px no-repeat;
+  }
+
+  .tool .end {
+    --wire: linear-gradient(90deg, var(--copper) 50%, transparent 0) 0 50% / 100% 2px no-repeat;
+  }
+
+  /* Le fil qu'on suit s'allume. */
+  .tool:is(:hover, :focus-within) td {
+    --copper: var(--accent);
+  }
+
+  /* Une étape choisie ne garde que ses outils, et les parties qui en ont. */
+  .wiring:has(:global([value='2']:checked)) :is(tbody, .tool):not(:has(td:nth-of-type(1) > span)),
+  .wiring:has(:global([value='3']:checked)) :is(tbody, .tool):not(:has(td:nth-of-type(2) > span)),
+  .wiring:has(:global([value='4']:checked)) :is(tbody, .tool):not(:has(td:nth-of-type(3) > span)),
+  .wiring:has(:global([value='5']:checked)) :is(tbody, .tool):not(:has(td:nth-of-type(4) > span)),
+  .wiring:has(:global([value='6']:checked)) :is(tbody, .tool):not(:has(td:nth-of-type(5) > span)),
+  .wiring:has(:global([value='7']:checked)) :is(tbody, .tool):not(:has(td:nth-of-type(6) > span)) {
+    display: none;
+  }
+
+  .wiring:has(:global([value='2']:checked)) thead th:nth-of-type(1),
+  .wiring:has(:global([value='3']:checked)) thead th:nth-of-type(2),
+  .wiring:has(:global([value='4']:checked)) thead th:nth-of-type(3),
+  .wiring:has(:global([value='5']:checked)) thead th:nth-of-type(4),
+  .wiring:has(:global([value='6']:checked)) thead th:nth-of-type(5),
+  .wiring:has(:global([value='7']:checked)) thead th:nth-of-type(6) {
+    text-decoration: underline 3px var(--accent);
+    text-underline-offset: 0.3em;
+  }
+
+  /* Un navigateur trop ancien pour « :has() » montre toute la carte : le choix n'y servirait à rien. */
+  @supports not selector(:has(*)) {
+    .wiring > :global(fieldset) {
+      display: none;
+    }
+  }
+
+  /* À l'étroit, le nom des étapes se dresse. Dans la case, et non la case elle-même : Safari la ferait trop basse. */
+  @container (width < 46rem) {
+    /* Sans ce changement de méthode, Safari garde les anciennes colonnes quand on tourne l'écran. */
+    table {
+      table-layout: fixed;
+    }
+
+    thead td {
+      width: 44%;
+    }
+
+    thead th {
+      width: auto;
+      padding-inline: 0;
+      vertical-align: bottom;
+    }
+
+    thead span {
+      display: inline-block;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .tool td {
+      font-size: 1.15rem;
+    }
+  }
+
+  /*
+   * Chaque fil se tire de gauche à droite pendant que sa ligne monte à l'écran : un cache se retire devant lui.
+   * Découper la ligne donnerait le même effet, pour treize fois plus de calcul. Les noms, eux, sont toujours là.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .tool td:last-child {
+        position: relative;
+      }
+
+      .tool td:last-child::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 600%; /* les six étapes */
+        background: var(--paper);
+        transform-origin: right;
+        animation-name: draw-wire;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 100% cover 45%;
+      }
+    }
+  }
+
+  @keyframes draw-wire {
+    to {
+      transform: scaleX(0);
+    }
+  }
+</style>

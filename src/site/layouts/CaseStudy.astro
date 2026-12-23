@@ -1,0 +1,108 @@
+---
+/** Une étude de cas : les pièces de la machine qu'elle concerne, son cartouche, puis le récit. */
+import Cartouche from '../components/Cartouche.astro';
+import Assembly from '../components/machine/Assembly.astro';
+import { CASE_STUDIES, nextCaseStudy, type CaseStudyId } from '../lib/case-studies.ts';
+import Base from './Base.astro';
+
+interface Props {
+  id: CaseStudyId;
+  description: string;
+  facts: Readonly<Record<string, string>>;
+}
+
+const { id, description, facts } = Astro.props;
+const { title, parts } = CASE_STUDIES[id];
+const next = nextCaseStudy(id);
+---
+
+<Base title={`${title}, étude de cas de Kilian Marmilliot`} description={description}>
+  <article>
+    <header class="powered">
+      <div class="page top">
+        <h1>{title}</h1>
+        <p class="lead">
+          <slot name="lead" />
+        </p>
+        <div class="drawing traveller">
+          <slot name="drawing">
+            <Assembly parts={parts} />
+          </slot>
+        </div>
+      </div>
+    </header>
+    <div class="page">
+      <Cartouche facts={facts} class="facts" />
+      <slot />
+    </div>
+    <nav class="page next" aria-labelledby="suite">
+      <p id="suite" class="soft">
+        Étude de cas suivante
+      </p>
+      <a href={`/projets/${next.id}`}>{next.title}</a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .top {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  h1 {
+    max-width: 12em;
+    font-size: var(--h1-page);
+    line-height: 1;
+  }
+
+  .lead {
+    max-width: 36rem;
+  }
+
+  .drawing {
+    width: min(13rem, 52vw);
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 62rem) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      column-gap: 4rem;
+    }
+
+    .drawing {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: center;
+      width: clamp(13rem, 19vw, 16rem);
+      margin: 0 clamp(0rem, 4vw, 4rem) 0 0;
+    }
+  }
+
+  /* Le cartouche se pose à cheval sur le bas du dessin. */
+  .facts {
+    position: relative;
+    margin-block: -1.75rem clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .next {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    margin-top: clamp(1rem, 4vw, 2rem);
+    padding-top: clamp(2.25rem, 1.75rem + 2vw, 3.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .next a {
+    font-size: min(var(--longest-word), var(--h2));
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--accent);
+  }
+</style>

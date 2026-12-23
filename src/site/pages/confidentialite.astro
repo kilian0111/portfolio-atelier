@@ -1,0 +1,147 @@
+---
+import { BACKUP_DAYS, RETENTION_MONTHS } from '../../shared/contact-form.ts';
+import { SITE } from '../../shared/site.ts';
+import Chapter from '../components/Chapter.astro';
+import ReviewDate from '../components/ReviewDate.astro';
+import Document from '../layouts/Document.astro';
+---
+
+<Document
+  title="Confidentialité sur le site de Kilian Marmilliot"
+  heading="Confidentialité"
+  description="Aucun cookie, aucune mesure d’audience. Ce que deviennent une offre analysée et un message envoyé à Kilian Marmilliot, et comment le faire effacer."
+>
+  <Fragment slot="lead">
+    Lire ce site ou y comparer une offre ne laisse aucune trace chez moi. M'écrire en laisse une, effacée au
+    bout de {RETENTION_MONTHS} mois.
+  </Fragment>
+
+  <Chapter id="lecture" title="Quand vous lisez le site">
+    <p>
+      Aucun cookie, aucune mesure d'audience, aucun contenu chargé depuis un autre site. Il n'y a rien à
+      accepter, donc pas de bandeau. Les signaux « Do Not Track » et « Global Privacy Control » n'y changent
+      rien : il n'y a aucun suivi à arrêter.
+    </p>
+    <p>
+      Votre navigateur transmet son adresse IP à Cloudflare, l'hébergeur, qui en a besoin pour vous envoyer
+      les pages et repousser les attaques. Je ne l'enregistre pas.
+    </p>
+    <p>
+      Si une connexion échoue, votre navigateur peut envoyer un rapport technique à Cloudflare, qui n'y garde
+      pas votre adresse IP.
+    </p>
+  </Chapter>
+
+  <Chapter id="offre" title="Quand vous comparez une offre">
+    <p>
+      Le serveur cherche dans votre texte les mots qu'il connaît, vous envoie la réponse, puis oublie tout. Ni
+      l'offre ni la réponse ne sont enregistrées ou transmises à quelqu'un. Il n'y a pas d'IA, et pas de note.
+      Votre navigateur, lui, peut garder la page, pour le bouton « Précédent ».
+    </p>
+    <p>
+      Si l'offre cite une personne, retirez son nom et ses coordonnées : le calcul n'en a pas besoin. S'ils y
+      restent, ils disparaissent avec le reste. La base légale est mon intérêt légitime à vous répondre
+      (article 6.1.f du RGPD).
+    </p>
+  </Chapter>
+
+  <Chapter id="experiences" title="Quand vous essayez une expérience">
+    <p>
+      Votre dessin, ou votre réglage du <a href="/experiences/qubit">qubit</a>, voyage dans l'adresse de la
+      page. Le serveur calcule la réponse, vous l'envoie, et n'en garde rien.
+    </p>
+    <p>
+      Pour <a href="/experiences/requete">la requête à suivre</a>, il lit le centre de Cloudflare qui vous
+      répond, le chiffrement de la connexion et la durée d'un aller-retour. Il les écrit dans votre page, et
+      nulle part ailleurs. Il ne lit ni votre adresse IP, ni votre ville.
+    </p>
+  </Chapter>
+
+  <Chapter id="message" title="Quand vous m'écrivez">
+    <dl>
+      <div>
+        <dt>Ce que je reçois</dt>
+        <dd>Votre nom, votre adresse e-mail, votre message et la date d'envoi.</dd>
+      </div>
+      <div>
+        <dt>Pourquoi</dt>
+        <dd>Pour vous répondre, et rien d'autre. Sans ces informations, je ne pourrais pas le faire.</dd>
+      </div>
+      <div>
+        <dt>Base légale</dt>
+        <dd>Mon intérêt légitime à répondre aux personnes qui m'écrivent (article 6.1.f du RGPD).</dd>
+      </div>
+      <div>
+        <dt>Qui les lit</dt>
+        <dd>Moi seul.</dd>
+      </div>
+      <div>
+        <dt>Durée</dt>
+        <dd>
+          {RETENTION_MONTHS} mois après l'envoi, puis tout est effacé automatiquement. La copie de secours de
+          l'hébergeur disparaît {BACKUP_DAYS} jours plus tard.
+        </dd>
+      </div>
+    </dl>
+    <p>
+      Pendant une minute environ, votre adresse IP sert aussi à limiter le nombre d'envois, contre les robots.
+      Elle n'est pas enregistrée.
+    </p>
+  </Chapter>
+
+  <Chapter id="stockage" title="Où sont vos données">
+    <p>
+      Les messages sont stockés dans l'Union européenne, dans une base de données de Cloudflare, mon
+      sous-traitant. Le programme qui les reçoit s'exécute au plus près de vous, donc parfois hors d'Europe si
+      vous y êtes.
+    </p>
+    <p>
+      Cloudflare est une entreprise américaine. Elle adhère au cadre de protection des données entre l'Union
+      européenne et les États-Unis, complété par les clauses contractuelles types de la Commission européenne.
+      <a href="https://www.cloudflare.com/fr-fr/privacypolicy/">Lire sa politique de confidentialité</a>
+    </p>
+  </Chapter>
+
+  <Chapter id="droits" title="Vos droits">
+    <p>
+      Vous pouvez me demander une copie de vos données, leur correction ou leur effacement. Vous pouvez aussi
+      vous opposer à leur utilisation, ou la faire limiter.
+    </p>
+    <p>
+      <a href="/contact">Écrivez-moi</a> avec la même adresse e-mail : je réponds en un mois au plus. Si ma
+      réponse ne vous convient pas, vous pouvez{' '}
+      <a href="https://www.cnil.fr/fr/plaintes">adresser une plainte à la CNIL</a>.
+    </p>
+    <p>{SITE.author} est responsable de ces traitements.</p>
+    <ReviewDate />
+  </Chapter>
+</Document>
+
+<style>
+  dl > div {
+    display: grid;
+    gap: 0.15rem 1.5rem;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+
+  dl > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  dt {
+    font-stretch: 105%;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media (min-width: 40rem) {
+    dl > div {
+      grid-template-columns: 9.5rem 1fr;
+    }
+  }
+</style>

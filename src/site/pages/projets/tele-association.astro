@@ -1,0 +1,66 @@
+---
+import Chapter from '../../components/Chapter.astro';
+import Optocoupler from '../../components/demos/Optocoupler.astro';
+import Hours from '../../components/Hours.astro';
+import Television from '../../components/machine/Television.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+---
+
+<CaseStudy
+  id="tele-association"
+  description="Un Raspberry Pi, de l’infrarouge et un optocoupleur : comment Kilian Marmilliot allume et éteint la télévision d’une association à heures fixes."
+  facts={{
+    Pour: 'Une association',
+    'Mon rôle': 'Conception, montage et programme',
+    État: 'En service',
+    Matériel: 'Raspberry Pi, modules infrarouges, optocoupleur',
+  }}
+>
+  <Television slot="drawing" />
+  <Fragment slot="lead">
+    Allumée à 6 heures, éteinte à 23. Un Raspberry Pi joue la télécommande, puis vérifie que l'écran a obéi.
+  </Fragment>
+
+  <Chapter id="besoin" title="Une télé trop simple">
+    <p>
+      Une association voulait que sa télévision reste allumée toute la journée et s'éteigne la nuit, sans que
+      personne ait à y penser.
+    </p>
+    <Hours from={6} to={23}>
+      Allumée de 6 h à 23 h, éteinte le reste du temps.
+    </Hours>
+    <p>
+      Sur beaucoup de télévisions, un appareil branché en HDMI peut commander l'écran : c'est la fonction
+      HDMI-CEC. Celle-ci, très basique, ne l'a pas.
+    </p>
+  </Chapter>
+
+  <Chapter id="ordre" title="Donner l'ordre">
+    <p>
+      Il lui reste sa télécommande. Avec un récepteur infrarouge, j'ai relevé le signal qui allume et éteint
+      la télé. Un émetteur, piloté par le Raspberry Pi, le rejoue à 6 heures et à 23 heures.
+    </p>
+    <p>
+      Mais une télécommande n'attend pas de réponse. Et c'est le même signal qui allume et qui éteint : si la
+      télé n'est pas dans l'état prévu, l'ordre fait le contraire de ce qu'on veut.
+    </p>
+  </Chapter>
+
+  <Chapter id="preuve" title="Vérifier qu'elle a obéi">
+    <p>
+      Quand la télé est allumée, son port USB est sous tension. Il suffit donc de le surveiller pour connaître
+      son état, sans caméra et sans rien démonter.
+    </p>
+    <Optocoupler>
+      L'optocoupleur sépare les deux appareils. Côté télé, une diode s'allume. Côté Raspberry Pi, un capteur
+      voit cette lumière. L'information passe, le courant non.
+    </Optocoupler>
+  </Chapter>
+
+  <Chapter id="methode" title="Petit, mais complet">
+    <p>
+      Comprendre un besoin, construire la solution qui lui va, et pouvoir compter sur elle tous les jours : la
+      méthode ne change pas avec la taille du projet.
+    </p>
+  </Chapter>
+</CaseStudy>

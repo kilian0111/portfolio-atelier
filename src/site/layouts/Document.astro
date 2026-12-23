@@ -1,0 +1,45 @@
+---
+/** Page de texte : un titre, une introduction, puis des chapitres. */
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  description: string;
+  noindex?: boolean;
+  powered?: boolean;
+}
+
+const { title, heading, description, noindex = false, powered = false } = Astro.props;
+---
+
+<Base title={title} description={description} noindex={noindex} powered={powered}>
+  <article class="page">
+    <slot name="top" />
+    <header>
+      <h1>{heading}</h1>
+      <p class="lead">
+        <slot name="lead" />
+      </p>
+    </header>
+    <slot />
+  </article>
+</Base>
+
+<style>
+  header {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  h1 {
+    max-width: 14em;
+    font-size: var(--h1-page);
+    line-height: 1;
+  }
+
+  .lead {
+    max-width: 44rem;
+  }
+</style>

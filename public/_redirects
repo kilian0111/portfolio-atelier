@@ -1,0 +1,6 @@
+# Les projets sont présentés sur la page d’accueil.
+/projets /#preuves 302
+# Le parcours se lisait dans un générique de film.
+/generique /#parcours 301
+# La plateforme de cours a pris son nom.
+/projets/plateforme-de-cours /projets/eclair 301

@@ -1,0 +1,10 @@
+---
+import { SITE } from '../../shared/site.ts';
+
+const reviewed = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<p class="soft">
+  Dernière mise à jour :
+  <time datetime={SITE.legalReviewDate}>{reviewed.format(new Date(SITE.legalReviewDate))}</time>.
+</p>

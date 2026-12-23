@@ -1,0 +1,15 @@
+---
+/** La télé et son Raspberry Pi, dessinés comme les pièces de la machine. */
+import { TELEVISION, TELEVISION_FRAME as FRAME } from '../../lib/machine.ts';
+import Strokes from './Strokes.astro';
+---
+
+<svg viewBox={`${FRAME.x} ${FRAME.y} ${FRAME.width} ${FRAME.height}`} aria-hidden="true" focusable="false">
+  <Strokes strokes={TELEVISION} />
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+  }
+</style>

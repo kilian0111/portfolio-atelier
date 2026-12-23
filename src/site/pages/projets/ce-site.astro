@@ -1,0 +1,141 @@
+---
+import { ANSWERS } from '../../../offer/answers.ts';
+import { SKILLS } from '../../../offer/skills.ts';
+import { RETENTION_MONTHS } from '../../../shared/contact-form.ts';
+import Bars from '../../components/Bars.astro';
+import Chapter from '../../components/Chapter.astro';
+import Extract from '../../components/demos/Extract.astro';
+import Route from '../../components/Route.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { cutFunction } from '../../lib/extracts.ts';
+import isometric from '../../lib/isometric.ts?raw';
+import { PREVIOUS_SITE, THIS_SITE } from '../../lib/weight.ts';
+
+const kilobytes = (value: number) => `${value.toLocaleString('fr-FR')} Ko`;
+const topics = SKILLS.length + ANSWERS.length;
+---
+
+<CaseStudy
+  id="ce-site"
+  description="Comment est fait le portfolio de Kilian Marmilliot : aucun script, aucun cookie, une API sur Cloudflare Workers et des tests avant chaque mise en ligne."
+  facts={{
+    'Fait avec': 'Claude, l’IA d’Anthropic',
+    Période: 'Décembre 2026',
+    Hébergement: '0 € par mois, chez Cloudflare',
+    Outils: 'Astro, Hono, TypeScript, Workers, D1, Vitest, Playwright',
+  }}
+>
+  <Fragment slot="lead">
+    Un portfolio sans script ni cookie, plus de cinquante fois plus léger que le précédent, avec un vrai
+    serveur derrière.
+  </Fragment>
+
+  <Chapter id="poids" title="Avant, après">
+    <p>
+      Pour sa page d'accueil, mon ancien portfolio téléchargeait {PREVIOUS_SITE.requests} fichiers. Celui-ci
+      n'en demande que {THIS_SITE.requests}. La police de caractères pèse à elle seule plus de la moitié du
+      total.
+    </p>
+    <Bars
+      rows={[
+        {
+          label: 'Ancien portfolio',
+          value: PREVIOUS_SITE.kilobytes,
+          text: kilobytes(PREVIOUS_SITE.kilobytes),
+        },
+        { label: 'Ce site', value: THIS_SITE.kilobytes, text: kilobytes(THIS_SITE.kilobytes), main: true },
+      ]}
+    >
+      Poids téléchargé pour afficher la page d'accueil.
+    </Bars>
+  </Chapter>
+
+  <Chapter id="machine" title="Une machine dessinée par du code">
+    <p>
+      La vue éclatée de l'accueil n'est pas une image. Un petit programme place chaque pièce en trois
+      dimensions, puis la projette en perspective isométrique, comme sur un plan de montage.
+    </p>
+    <Extract code={cutFunction(isometric, 'project')} language="ts">
+      Extrait du fichier « isometric.ts » de ce site : trois dimensions en entrée, deux en sortie.
+    </Extract>
+    <p>
+      Sur un grand écran, les pièces s'assemblent à mesure qu'on descend la page. Les schémas des études de
+      cas se manipulent : un paquet repart, une livraison échoue. Le navigateur s'en charge en CSS, sans une
+      ligne de script.
+    </p>
+    <p>
+      Au pied de la machine, un interrupteur montre <a href="/#accroche">l'accueil</a> en plan : ses vraies
+      cotes en pixels, et des notes sur la façon dont chaque partie est faite.
+    </p>
+  </Chapter>
+
+  <Chapter id="offre" title="Une offre lue sans IA">
+    <p>
+      L'<a href="/offre">analyse d'offre</a> compare un texte à {topics} sujets, écrits de toutes les façons
+      courantes. « Vue 3 » est reconnu, « vue d'ensemble » non. Le même texte donne toujours la même réponse,
+      en une milliseconde environ.
+    </p>
+    <p>
+      Un texte piégé ne la ralentit pas et ne change rien à la page : des tests essaient des milliers de cas
+      au hasard.
+    </p>
+  </Chapter>
+
+  <Chapter id="message" title="Le trajet d'un message">
+    <p>
+      Les pages sont construites à l'avance. Le serveur ne travaille que pour les formulaires et les trois
+      expériences.
+    </p>
+    <Route
+      stops={[
+        { name: 'Votre navigateur', detail: 'Il affiche la page, sans rien exécuter.' },
+        {
+          name: 'Cloudflare Workers',
+          detail: 'Une API en TypeScript, réveillée par votre envoi, vérifie tout.',
+          own: true,
+        },
+        { name: 'Cloudflare D1', detail: 'Une base SQL, stockée dans l’Union européenne.', own: true },
+        { name: 'Mon terminal', detail: 'Je lis les messages en ligne de commande.', own: true },
+      ]}
+    >
+      Carrés pleins : le côté serveur. Chaque nuit, une tâche efface les messages de plus de{' '}
+      {RETENTION_MONTHS} mois.
+    </Route>
+  </Chapter>
+
+  <Chapter id="experiences" title="Trois expériences">
+    <p>
+      <a href="/experiences/requete">La requête à suivre</a>, <a href="/experiences/qubit">le qubit</a> et{' '}
+      <a href="/experiences/neurones">le lecteur de chiffres</a> se passent aussi de script. Votre navigateur
+      envoie un formulaire, le serveur calcule et renvoie la page complétée.
+    </p>
+    <p>
+      Le réseau de neurones tient dans un fichier de 14 Ko. Un programme écrit pour l'occasion l'entraîne en
+      moins d'une minute, sur 512 000 chiffres qu'il invente. Relancé demain, il donnerait exactement le même
+      réseau.
+    </p>
+  </Chapter>
+
+  <Chapter id="tests" title="Vérifié avant chaque mise en ligne">
+    <ul>
+      <li>
+        Les règles et le serveur, par des tests écrits avant le code. Un outil abîme ensuite ce code exprès,
+        pour vérifier que les tests s'en aperçoivent.
+      </li>
+      <li>Les parcours, avec les moteurs de Chrome, Firefox et Safari, en format ordinateur et téléphone.</li>
+      <li>L'accessibilité, au clavier, en clair, en sombre et sur petit écran.</li>
+      <li>Le poids, et l'absence de cookie, de script et d'appel vers un autre site.</li>
+      <li>La résistance aux injections, les en-têtes de sécurité et les failles connues des dépendances.</li>
+      <li>L'absence de toute information confidentielle, comme une adresse interne ou un nom de machine.</li>
+    </ul>
+    <p>Si un seul de ces contrôles échoue, rien n'est publié.</p>
+  </Chapter>
+
+  <Chapter id="claude" title="À deux">
+    <p>
+      J'ai développé ce site avec Claude. J'ai fixé les objectifs, fourni les faits et validé les choix
+      techniques. Claude a écrit le code, les tests et une première version des textes, à partir de mes
+      rapports de projet et de mes réponses à ses quatre-vingts questions.
+    </p>
+  </Chapter>
+</CaseStudy>

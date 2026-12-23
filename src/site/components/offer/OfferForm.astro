@@ -1,0 +1,55 @@
+---
+import { OFFER_FORM } from '../../../shared/offer-form.ts';
+
+const { action, field, maxLength } = OFFER_FORM;
+---
+
+<form action={`${action}#resultat`} method="post">
+  <label for={field}>Le texte de l'offre</label>
+  <textarea
+    id={field}
+    name={field}
+    rows="7"
+    required
+    maxlength={maxLength}
+    aria-describedby="offre-aide"
+  ></textarea>
+  <button class="button" type="submit">
+    Analyser cette offre
+  </button>
+  <p id="offre-aide" class="soft">
+    Ce n'est pas une IA : la page compare votre texte à la liste de ce que j'ai pratiqué, puis l'oublie.
+    Retirez les noms et les numéros de téléphone, je n'en ai pas besoin.
+  </p>
+</form>
+
+<style>
+  form {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    max-width: var(--measure);
+  }
+
+  label {
+    font-stretch: 108%;
+    font-weight: 650;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 9rem;
+    padding: 0.8rem 0.95rem;
+    border: 1.5px solid var(--trace);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+
+  p {
+    font-size: var(--small);
+    line-height: 1.5;
+  }
+</style>

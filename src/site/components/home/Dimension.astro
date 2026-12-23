@@ -1,0 +1,10 @@
+---
+/** La cote d'une partie du plan : son fichier, et sa largeur, que le navigateur mesure et écrit en pixels. */
+interface Props {
+  file: string;
+}
+---
+
+<span class="dimension" aria-hidden="true">
+  {Astro.props.file}
+</span>

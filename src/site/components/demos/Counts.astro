@@ -1,0 +1,53 @@
+---
+/** Des nombres côte à côte, à la même échelle : un carré par unité. */
+import { drawRows } from '../../lib/crowd.ts';
+import Squares from './Squares.astro';
+
+interface Props {
+  rows: readonly { label: string; count: number; main?: boolean }[];
+}
+
+const { rows } = Astro.props;
+/** Assez peu de carrés par ligne pour qu'ils se voient encore sur un téléphone. */
+const PER_ROW = 50;
+---
+
+<figure class="demo">
+  <ul class="counts">
+    {rows.map(({ label, count, main = false }) => (
+      <li>
+        <span>{label}</span>
+        <strong>{count}</strong>
+        <div class="squares">
+          <Squares squares={drawRows(count, PER_ROW)} main={main} />
+        </div>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  .counts {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    line-height: 1.4;
+  }
+
+  strong {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .squares {
+    grid-column: 1 / -1;
+  }
+</style>

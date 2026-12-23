@@ -1,0 +1,122 @@
+/*
+ * « Voir la page en plan » : l'accueil devient son propre dessin technique. Une case cochée suffit, sans script.
+ * La machine laisse voir ce qu'elle cache, chaque partie porte sa cote, et des notes disent comment elle est faite.
+ */
+@property --width {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --pixels {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.switch,
+.note,
+.dimension {
+  display: none;
+}
+
+/* Les couleurs relatives sont arrivées avec « @property » ou après : un navigateur qui les connaît sait tout faire ici. */
+@supports (color: rgb(from #000 r g b)) and selector(:has(*)) {
+  .switch {
+    display: flex;
+  }
+
+  @media screen {
+    body:has(#plan:checked),
+    body:has(#plan:checked) .powered {
+      color-scheme: dark;
+
+      --paper: #0b2c52;
+      --card: #0f355f;
+      --ink: #f0f6ff;
+      --ink-soft: #b9d2ee;
+      --line: #41709f;
+      --grid: rgb(156 203 250 / 8%);
+      --accent: #ffab57;
+      --trace: #8cc7ff;
+      --edge: #a3d0fb;
+      --engraving: #5b92c9;
+      --face-top: rgb(163 208 251 / 5%);
+      --face-left: rgb(163 208 251 / 9%);
+      --face-right: rgb(163 208 251 / 13%);
+      --main-top: #ffab57;
+      --main-left: #d98232;
+      --main-right: #a85f1d;
+      --main-edge: #ffe0bd;
+    }
+
+    body:has(#plan:checked) {
+      background:
+        linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 0.5rem,
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 0.5rem 100%,
+        linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 2.5rem,
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 2.5rem 100%,
+        var(--paper);
+    }
+
+    body:has(#plan:checked) .powered {
+      background: none;
+    }
+
+    body:has(#plan:checked) .note {
+      display: block;
+      padding-left: 0.9rem;
+      border-left: 3px solid var(--accent);
+      color: var(--ink-soft);
+      font-size: var(--small);
+      line-height: 1.5;
+    }
+
+    body:has(#plan:checked) section:has(> .dimension) {
+      position: relative;
+      outline: 1px dashed var(--line);
+      container-type: inline-size;
+    }
+
+    /* La cote : sa ligne s'arrête de part et d'autre du texte, et la largeur de la partie devient un nombre. */
+    body:has(#plan:checked) .dimension {
+      --width: 100cqw;
+      --pixels: tan(atan2(var(--width), 1px));
+      --half: calc(50% - 7.5rem);
+
+      display: block;
+      position: absolute;
+      inset: auto 0 100%;
+      border: solid var(--edge);
+      border-width: 0 1px;
+      background:
+        linear-gradient(var(--edge) 0 0) 0 50% / var(--half) 1px no-repeat,
+        linear-gradient(var(--edge) 0 0) 100% 50% / var(--half) 1px no-repeat;
+      color: var(--edge);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+      text-align: center;
+      counter-reset: width var(--pixels);
+    }
+
+    .dimension::after {
+      content: ' · ' counter(width) ' px';
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    body:has(#plan:checked) .dimension {
+      animation-name: measure;
+      animation-duration: 0.6s;
+      animation-timing-function: cubic-bezier(0.3, 0, 0.15, 1);
+    }
+  }
+}
+
+/* Une cote se prend du milieu vers les bords. */
+@keyframes measure {
+  from {
+    clip-path: inset(0 50%);
+  }
+}

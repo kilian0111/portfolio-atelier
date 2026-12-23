@@ -1,0 +1,18 @@
+---
+/** Un test de charge : un carré par requête, une colonne par seconde. */
+import { countArrivals, drawColumns, type LoadTest } from '../../lib/crowd.ts';
+import Squares from './Squares.astro';
+
+interface Props {
+  test: LoadTest;
+}
+
+const { test } = Astro.props;
+---
+
+<figure class="demo">
+  <Squares squares={drawColumns(countArrivals(test))} main />
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>

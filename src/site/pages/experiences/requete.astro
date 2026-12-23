@@ -1,0 +1,271 @@
+---
+import { renderTimeline } from '../../../shared/timeline.ts';
+import source from '../../../worker/http/request-page.ts?raw';
+import Chapter from '../../components/Chapter.astro';
+import Extract from '../../components/demos/Extract.astro';
+import Part from '../../components/machine/Part.astro';
+import Document from '../../layouts/Document.astro';
+import { cutFunction } from '../../lib/extracts.ts';
+import { PART_NAMES, type Part as PartName } from '../../lib/machine.ts';
+
+const waiting = ['Aller', 'Heure de la base', 'Page', 'Retour'].map((name) => ({ name, text: '–' }));
+
+/** Dans l'ordre du voyage. Le serveur remplace les textes par les mesures de la requête, sauf celui de l'API. */
+const stages: readonly { part: PartName; id: string; text: string }[] = [
+  {
+    part: 'reseau',
+    id: 'network',
+    text: 'Le centre de Cloudflare qui vous répond, le chiffrement, et la durée d’un aller-retour.',
+  },
+  {
+    part: 'livraison',
+    id: 'release',
+    text: 'La version du site en ligne, et le jour de sa publication.',
+  },
+  {
+    part: 'api',
+    id: 'api',
+    text: 'Le serveur reconnaît l’adresse, puis demande deux choses en même temps : l’heure à la base, et la page aux fichiers du site.',
+  },
+  {
+    part: 'donnees',
+    id: 'database',
+    text: 'Une vraie question SQL : l’heure qu’il est, vue par la base.',
+  },
+  {
+    part: 'interface',
+    id: 'page',
+    text: 'Le temps de trouver la page, d’y écrire vos mesures et de vous l’envoyer.',
+  },
+];
+---
+
+<Document
+  title="Suivez une requête : une expérience de Kilian Marmilliot"
+  heading="Suivez une requête"
+  description="Envoyez une vraie requête au serveur de ce site : il vous montre ce qu’elle a traversé, du réseau à la base de données, avec ses propres mesures."
+  powered
+>
+  <Fragment slot="lead">
+    Un clic, et cinq étages travaillent pour vous répondre. Envoyez une vraie requête à ce site : il vous
+    raconte son trajet, mesures à l'appui.
+  </Fragment>
+
+  <div class="journey">
+    <form action="/experiences/requete/trace#resultat">
+      <input type="hidden" id="essai" name="essai" value="1" />
+      <button class="button" type="submit">
+        Envoyer une requête
+      </button>
+    </form>
+
+    <section id="resultat" tabindex="-1" aria-label="Résultat">
+      <div class="screen">
+        <ol id="timeline" class="timeline" set:html={renderTimeline(waiting)} />
+        <p id="replay" class="soft">
+          La frise attend votre requête.
+        </p>
+      </div>
+      <ol class="stages">
+        {stages.map(({ part, id, text }) => (
+          <li>
+            <Part part={part} class="plate" />
+            <div>
+              <h2>{PART_NAMES[part]}</h2>
+              <p id={id}>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <Chapter id="code" title="Le code qui vous répond">
+    <p>
+      Le voici, tel qu'il tourne sur le serveur. Les deux demandes partent ensemble : la réponse n'attend que
+      la plus lente. Et si la base ne répond pas, la page arrive quand même.
+    </p>
+    <Extract code={cutFunction(source, 'renderRequestPage')} language="ts">
+      Extrait du fichier « request-page.ts » de ce site.
+    </Extract>
+  </Chapter>
+
+  <Chapter id="horloge" title="Une horloge qui s'arrête">
+    <p>
+      Chez Cloudflare, l'horloge d'un programme n'avance que lorsqu'il attend une réponse. C'est une
+      protection : certaines attaques devinent un secret en chronométrant des calculs. Cette page mesure donc
+      des attentes, jamais le temps de calcul.
+    </p>
+  </Chapter>
+
+  <Chapter id="prive" title="Ce que la page laisse de côté">
+    <p>
+      Une requête dit aussi d'où elle vient : une adresse IP, une ville approximative, un modèle de
+      navigateur. Rien de tout cela ne sert ici. Le programme ne le lit pas, et n'enregistre rien.
+    </p>
+  </Chapter>
+</Document>
+
+<style>
+  .journey,
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .journey {
+    padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  /* La réponse s'affiche avec le bouton au-dessus d'elle : on peut recommencer. */
+  section {
+    scroll-margin-top: 7rem;
+  }
+
+  .screen {
+    align-self: start;
+  }
+
+  #replay {
+    margin-top: 0.6rem;
+    font-size: var(--small);
+  }
+
+  .stages li {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.25rem;
+  }
+
+  .stages li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .plate {
+    width: 11rem;
+  }
+
+  /* Tant qu'aucune requête n'est passée, les pièces sont éteintes. */
+  .journey:not(:has(:global(#timeline rect))) .plate {
+    filter: saturate(0) brightness(0.7);
+  }
+
+  h2 {
+    margin-bottom: 0.4rem;
+    font-size: var(--h3);
+    line-height: 1.2;
+  }
+
+  @media (min-width: 40rem) {
+    .stages li {
+      grid-template-columns: 11rem 1fr;
+      align-items: center;
+    }
+  }
+
+  /* Sur un grand écran, le voyage se lit de gauche à droite, et tient dans une fenêtre. */
+  @media (min-width: 62rem) {
+    .stages {
+      --gap: clamp(1.25rem, 2.25vw, 1.75rem);
+
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+
+    .stages li {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 0.75rem;
+      padding: 0;
+      font-size: var(--small);
+      line-height: 1.5;
+    }
+
+    .stages li + li {
+      border: 0;
+    }
+
+    .plate {
+      width: 100%;
+    }
+
+    /* Le fil relie le coin d'une pièce à celui de la suivante. */
+    .stages li + li::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 100%;
+      width: var(--gap);
+      /* À la hauteur des coins : elle se compte, comme eux, en part de la largeur d'une pièce. */
+      padding-top: 31%;
+      border-bottom: 2px solid var(--line);
+      transform-origin: left;
+    }
+  }
+
+  /* La frise est remplie : une requête est passée. */
+  .journey:has(:global(#timeline rect)) li::before {
+    border-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Le fil avance vers un étage, qui s'allume quand il l'atteint. */
+    .journey:has(:global(#timeline rect)) .plate {
+      animation-name: come-on;
+      animation-duration: 0.3s;
+      animation-delay: var(--reached, 0s);
+      animation-fill-mode: backwards;
+    }
+
+    .journey:has(:global(#timeline rect)) li::before {
+      animation-name: advance;
+      animation-duration: var(--travel);
+      animation-timing-function: linear;
+      animation-delay: calc(var(--reached) - var(--travel));
+      animation-fill-mode: backwards;
+    }
+
+    li:nth-child(2) {
+      --reached: 0.3s;
+      --travel: 0.3s;
+    }
+
+    li:nth-child(3) {
+      --reached: 0.6s;
+      --travel: 0.3s;
+    }
+
+    li:nth-child(4) {
+      --reached: 1.2s;
+      --travel: 0.6s;
+    }
+
+    li:nth-child(5) {
+      --reached: 2.2s;
+      --travel: 1s;
+    }
+
+    /* Aussi longtemps que « REPLAY_SECONDS » le dit au visiteur. */
+    .journey:has(:global(#timeline rect)) :global(#timeline svg) {
+      animation-name: wipe;
+      animation-duration: 2.5s;
+      animation-timing-function: linear;
+      animation-fill-mode: backwards;
+    }
+  }
+
+  @keyframes come-on {
+    from {
+      filter: saturate(0) brightness(0.7);
+    }
+  }
+
+  @keyframes advance {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+/** Une preuve : la pièce de la machine qu'elle concerne, ce que j'en ai fait, et sa mesure. */
+import { PART_NAMES, PARTS, type Part as PartName } from '../../lib/machine.ts';
+import Part from '../machine/Part.astro';
+import Dimension from './Dimension.astro';
+
+interface Props {
+  part: PartName;
+  link: { href: string; label: string };
+}
+
+const { part, link } = Astro.props;
+const rank = PARTS.indexOf(part) + 1;
+---
+
+<section id={part} class={`proof proof-${rank}`} aria-labelledby={`titre-${part}`}>
+  <Dimension file="Proof.astro" />
+  <Part part={part} class="picture" again />
+  <h2 id={`titre-${part}`}>
+    <span class="mark">{rank}</span>
+    {PART_NAMES[part]}
+  </h2>
+  <p class="lead">
+    <slot name="lead" />
+  </p>
+  <slot />
+  <slot name="technique" />
+  <p>
+    <a class="more" href={link.href}>
+      {link.label}
+    </a>
+  </p>
+</section>
+
+<style>
+  .proof {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.5rem;
+    max-width: 40rem;
+    padding-block: clamp(2.5rem, 7vw, 4rem);
+  }
+
+  .picture {
+    width: min(68vw, 20rem);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+    font-size: 0.55em;
+    font-weight: 700;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .more {
+    font-stretch: 112%;
+    font-weight: 650;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 0.16em;
+  }
+
+  .more:hover {
+    text-decoration-thickness: 0.28em;
+  }
+
+  /* Sur grand écran, la machine entière est à côté : elle montre déjà la pièce. */
+  @media (min-width: 62rem) {
+    .proof {
+      /* Le texte ne bouge pas quand on déplie la partie technique : sa place ne dépend pas de sa hauteur. */
+      min-height: 80svh;
+      padding-block: 12svh 4rem;
+      view-timeline-axis: block;
+    }
+
+    .proof-1 {
+      view-timeline-name: --proof-1;
+    }
+
+    .proof-2 {
+      view-timeline-name: --proof-2;
+    }
+
+    .proof-3 {
+      view-timeline-name: --proof-3;
+    }
+
+    .proof-4 {
+      view-timeline-name: --proof-4;
+    }
+
+    .proof-5 {
+      view-timeline-name: --proof-5;
+    }
+
+    .picture {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,266 @@
+---
+/**
+ * La machine de l'accueil : une vue éclatée, dont chaque repère mène à une preuve.
+ * Elle s'ouvre à l'arrivée du visiteur. Sur grand écran, elle reste à côté du texte,
+ * et ses pièces s'assemblent à mesure qu'on descend.
+ */
+import { PART_NAMES, PARTS } from '../../lib/machine.ts';
+import Part from './Part.astro';
+---
+
+<div class="machine">
+  <nav class="traveller" aria-label="Les cinq preuves">
+    <ol>
+      {PARTS.map((part, index) => (
+        <li>
+          <Part part={part} class="part" />
+          <a href={`#${part}`}>
+            <span class="mark">{index + 1}</span>
+            {PART_NAMES[part]}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <slot />
+</div>
+
+<style>
+  .machine {
+    /* Le nom de chaque pièce : sa place est réservée à droite du dessin, et grandit avec le texte. */
+    --names: 8rem;
+    --plate: min(56vw, 19rem, 100vw - 2 * var(--margin) - var(--names));
+    --apart: calc(var(--plate) * 0.36);
+    --closed: calc(var(--plate) * 0.125);
+    /* La moitié du chemin : les pièces du dessus descendent, celles du dessous montent. */
+    --half: calc((var(--apart) - var(--closed)) / 2);
+  }
+
+  /* Aussi large que le dessin : les noms dépassent. D'une page à l'autre, le dessin se superpose donc au suivant. */
+  nav {
+    width: var(--plate);
+  }
+
+  ol {
+    position: relative;
+    height: calc(var(--plate) * 0.625 + 4 * var(--apart));
+  }
+
+  li {
+    position: absolute;
+    top: calc(var(--rank) * var(--apart));
+    left: 0;
+    z-index: calc(5 - var(--rank));
+    width: var(--plate);
+  }
+
+  li:nth-child(1) {
+    --rank: 0;
+  }
+
+  li:nth-child(2) {
+    --rank: 1;
+  }
+
+  li:nth-child(3) {
+    --rank: 2;
+  }
+
+  li:nth-child(4) {
+    --rank: 3;
+  }
+
+  li:nth-child(5) {
+    --rank: 4;
+  }
+
+  /* Le repère part du coin droit du plateau. */
+  a {
+    position: absolute;
+    top: 49%;
+    left: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-block: 0.3rem;
+    font-size: var(--small);
+    font-stretch: 108%;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    transform: translateY(-50%);
+  }
+
+  a::before {
+    content: '';
+    width: clamp(0.5rem, 2vw, 1.75rem);
+    height: 1px;
+    background: var(--edge);
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 1.6em;
+    height: 1.6em;
+    margin-left: -0.55rem;
+    border: 1.5px solid var(--edge);
+    border-radius: 50%;
+    background: var(--paper);
+    font-size: 0.9em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* À l'arrivée : les pièces s'écartent, leurs noms se tirent, puis le courant monte. */
+  @media (prefers-reduced-motion: no-preference) {
+    .part,
+    a {
+      animation-timing-function: cubic-bezier(0.3, 0, 0.15, 1);
+      animation-fill-mode: backwards;
+    }
+
+    .part {
+      animation-name: open, switch-on;
+      animation-duration: 0.9s, 0.2s;
+      animation-delay: 0.15s, calc(1s + (4 - var(--rank)) * 0.12s);
+    }
+
+    a {
+      animation-name: pull-out;
+      animation-duration: 0.35s;
+      animation-delay: 0.85s;
+    }
+  }
+
+  /* Sur un téléphone, la machine est plus bas : c'est la descente de la page qui l'ouvre. */
+  @media (width < 62rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .machine {
+        view-timeline-name: --machine;
+      }
+
+      .part,
+      a {
+        animation-duration: auto;
+        animation-delay: 0s;
+        animation-timeline: --machine;
+        animation-range: entry 25% contain 5%;
+      }
+
+      a {
+        animation-range: contain 0% contain 15%;
+      }
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .machine {
+      /* Entière dès le premier écran, sous l'en-tête. */
+      --plate: min(27vw, (100svh - 7.5rem) / 2.065, 24rem, 37vw - var(--names));
+      position: sticky;
+      top: calc((100svh - var(--plate) * 0.625 - 4 * var(--apart)) / 2);
+    }
+  }
+
+  /* L'assemblage suit la descente de la page, sans script. */
+  @media (min-width: 62rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (timeline-scope: --proof) {
+      li {
+        /* Propriétés séparées : réunies par la compression du CSS, elles seraient refusées par Chrome. */
+        animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+        animation-fill-mode: both;
+        animation-timeline: --proof-2, --proof-3, --proof-4, --proof-5;
+        animation-range: entry 45% entry 95%;
+        /* Chaque preuve ajoute son mouvement à ceux des précédentes. */
+        animation-composition: add;
+      }
+
+      li:nth-child(1) {
+        animation-name: lower, lower, lower, lower;
+      }
+
+      li:nth-child(2) {
+        animation-name: raise, lower, lower, lower;
+      }
+
+      li:nth-child(3) {
+        animation-name: raise, raise, lower, lower;
+      }
+
+      li:nth-child(4) {
+        animation-name: raise, raise, raise, lower;
+      }
+
+      li:nth-child(5) {
+        animation-name: raise, raise, raise, raise;
+      }
+
+      .mark {
+        animation-name: point-out;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-range: entry 60% exit 40%;
+      }
+
+      li:nth-child(1) .mark {
+        animation-timeline: --proof-1;
+      }
+
+      li:nth-child(2) .mark {
+        animation-timeline: --proof-2;
+      }
+
+      li:nth-child(3) .mark {
+        animation-timeline: --proof-3;
+      }
+
+      li:nth-child(4) .mark {
+        animation-timeline: --proof-4;
+      }
+
+      li:nth-child(5) .mark {
+        animation-timeline: --proof-5;
+      }
+    }
+  }
+
+  @keyframes open {
+    from {
+      transform: translateY(calc((2 - var(--rank)) * (var(--apart) - var(--closed))));
+    }
+  }
+
+  @keyframes pull-out {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @keyframes lower {
+    to {
+      transform: translateY(var(--half));
+    }
+  }
+
+  @keyframes raise {
+    to {
+      transform: translateY(calc(-1 * var(--half)));
+    }
+  }
+
+  /* Le repère de la preuve qu'on est en train de lire. */
+  @keyframes point-out {
+    15%,
+    85% {
+      border-color: var(--main-edge);
+      background: var(--main-top);
+      color: #14181a;
+    }
+  }
+</style>

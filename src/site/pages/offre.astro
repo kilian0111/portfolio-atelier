@@ -1,0 +1,177 @@
+---
+import { analyseOffer } from '../../offer/analysis.ts';
+import { EXAMPLE_OFFER } from '../../offer/example.ts';
+import { renderAnswers, renderOffer } from '../../offer/markup.ts';
+import { describeOffer } from '../../offer/verdict.ts';
+import Assembled from '../components/machine/Assembled.astro';
+import Legend from '../components/offer/Legend.astro';
+import OfferAnswers from '../components/offer/OfferAnswers.astro';
+import OfferForm from '../components/offer/OfferForm.astro';
+import OfferText from '../components/offer/OfferText.astro';
+import Document from '../layouts/Document.astro';
+
+const { pieces, cited } = analyseOffer(EXAMPLE_OFFER);
+---
+
+<Document
+  title="Comparez votre offre au parcours de Kilian Marmilliot"
+  heading="Votre offre, face à mon parcours"
+  description="Collez une offre d’emploi : la page montre ce que Kilian Marmilliot a pratiqué, essayé ou jamais utilisé, avec une preuve à chaque fois. Rien n’est gardé."
+  powered
+>
+  <Fragment slot="lead">
+    Collez une annonce. Je réponds à chaque outil reconnu, y compris quand la réponse est « jamais utilisé ».
+  </Fragment>
+
+  <div class="bench">
+    <OfferForm />
+    <Assembled class="machine" />
+  </div>
+
+  <section id="resultat" class="result" tabindex="-1" aria-labelledby="titre-resultat">
+    <header>
+      <h2 id="titre-resultat">Un exemple, sur une offre inventée</h2>
+      <p id="bilan" class="lead">
+        {describeOffer(cited)}
+      </p>
+    </header>
+    <div class="ad">
+      <Legend />
+      <OfferText id="texte" html={renderOffer(pieces)} />
+    </div>
+    <OfferAnswers id="reponses" html={renderAnswers(cited)} />
+  </section>
+
+  <section class="after" aria-labelledby="suite">
+    <h2 id="suite">La suite se passe de vive voix</h2>
+    <p>
+      Une liste de mots ne connaît pas tous les outils, et ne dit pas comment je travaille.{' '}
+      <a href="/contact">Écrivez-moi</a>, ou <a href="/cv">lisez mon CV</a>.
+    </p>
+  </section>
+</Document>
+
+<style>
+  .bench {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .machine {
+    display: none;
+  }
+
+  @media (min-width: 62rem) {
+    .bench {
+      grid-template-columns: minmax(0, var(--measure)) 1fr;
+    }
+
+    .machine {
+      display: grid;
+      justify-self: center;
+      width: min(100%, 21rem);
+      margin-top: -6rem;
+    }
+  }
+
+  .result {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem);
+    margin-top: clamp(3rem, 7vw, 5rem);
+    padding-top: clamp(2.25rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--trace);
+    scroll-margin-top: 0;
+  }
+
+  header {
+    display: grid;
+    gap: 1rem;
+  }
+
+  h2 {
+    font-size: var(--chapter);
+    line-height: 1.12;
+  }
+
+  .lead {
+    max-width: 44rem;
+  }
+
+  .ad {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  .after {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    padding-top: clamp(2.25rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 62rem) {
+    .result {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    header {
+      grid-column: 1 / -1;
+    }
+
+    /* L'offre reste à l'écran pendant qu'on lit les réponses. */
+    .ad {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+    }
+  }
+
+  /* Un balayage, une seule fois : les repères se referment l'un après l'autre. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ad :global(mark) {
+      animation: lock 0.45s ease-out 0.9s backwards;
+    }
+
+    .ad :global(mark:nth-of-type(1)) {
+      animation-delay: 0.1s;
+    }
+
+    .ad :global(mark:nth-of-type(2)) {
+      animation-delay: 0.18s;
+    }
+
+    .ad :global(mark:nth-of-type(3)) {
+      animation-delay: 0.26s;
+    }
+
+    .ad :global(mark:nth-of-type(4)) {
+      animation-delay: 0.34s;
+    }
+
+    .ad :global(mark:nth-of-type(5)) {
+      animation-delay: 0.42s;
+    }
+
+    .ad :global(mark:nth-of-type(6)) {
+      animation-delay: 0.5s;
+    }
+
+    .ad :global(mark:nth-of-type(7)) {
+      animation-delay: 0.58s;
+    }
+
+    .ad :global(mark:nth-of-type(8)) {
+      animation-delay: 0.66s;
+    }
+
+    .ad :global(mark:nth-of-type(9)) {
+      animation-delay: 0.74s;
+    }
+
+    .ad :global(mark:nth-of-type(10)) {
+      animation-delay: 0.82s;
+    }
+  }
+</style>

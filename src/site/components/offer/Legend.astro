@@ -1,0 +1,38 @@
+---
+/** Les signes des niveaux, et leur sens. */
+import type { Level } from '../../../offer/topic.ts';
+
+interface Props {
+  /** Par défaut, ceux de l'analyse d'offre. */
+  signs?: Readonly<Partial<Record<Level, string>>>;
+}
+
+const OFFER_SIGNS = {
+  work: 'au travail',
+  project: 'en projet',
+  tried: 'essayé',
+  absent: 'absent de mon CV',
+};
+const { signs = OFFER_SIGNS } = Astro.props;
+---
+
+<ul>
+  {Object.entries(signs).map(([level, text]) => (
+    <li class={`sign ${level}`}>{text}</li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.4rem;
+    font-size: var(--small);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+</style>

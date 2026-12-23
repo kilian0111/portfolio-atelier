@@ -1,0 +1,58 @@
+---
+import { SITE } from '../../shared/site.ts';
+---
+
+<footer>
+  <div class="page footer">
+    <p class="soft">
+      Pas de cookie, pas de script, pas de mesure d'audience.{' '}
+      <a href="/projets/ce-site">Comment ce site est fait</a>
+    </p>
+    <ul>
+      <li>
+        <a href={SITE.github} rel="me">
+          GitHub
+        </a>
+      </li>
+      <li>
+        <a href={SITE.linkedin} rel="me">
+          LinkedIn
+        </a>
+      </li>
+      <li>
+        <a href="/mentions-legales">Mentions légales</a>
+      </li>
+      <li>
+        <a href="/confidentialite">Confidentialité</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: var(--space);
+    border-top: 1px solid var(--line);
+    font-size: var(--small);
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem 3rem;
+    padding-block: 2rem 2.5rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  li a {
+    display: block;
+    padding-block: 0.25rem;
+  }
+</style>

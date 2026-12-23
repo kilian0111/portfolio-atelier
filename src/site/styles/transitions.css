@@ -1,0 +1,23 @@
+/*
+ * D'une page à l'autre, la machine de l'accueil devient celle de l'étude de cas, et inversement.
+ * Ailleurs, une page remplace simplement l'autre. C'est voulu pour Safari, seul à connaître « -webkit-named-image » :
+ * son moteur plante parfois quand deux passages se suivent de près (tests/e2e/contact.spec.ts).
+ */
+@supports not (background: -webkit-named-image(i)) {
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-group(machine) {
+      animation-duration: 0.5s;
+      animation-timing-function: cubic-bezier(0.3, 0, 0.15, 1);
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .traveller {
+      view-transition-name: machine;
+    }
+  }
+}

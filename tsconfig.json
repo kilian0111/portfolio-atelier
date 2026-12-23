@@ -1,0 +1,21 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "coverage",
+    "reports",
+    "playwright-report",
+    "test-results",
+    "src/worker",
+    "tests/integration",
+    "worker-configuration.d.ts",
+    ".stryker-tmp"
+  ]
+}

@@ -1,0 +1,38 @@
+---
+import Assembly from '../components/machine/Assembly.astro';
+import Document from '../layouts/Document.astro';
+import { PARTS } from '../lib/machine.ts';
+
+const found = PARTS.filter((part) => part !== 'api');
+---
+
+<Document
+  title="Page introuvable"
+  heading="Il manque une pièce"
+  description="Cette adresse ne mène à aucune page."
+  noindex
+>
+  <Fragment slot="lead">
+    Ce n'est pas la page que vous cherchez. Le lien est sans doute ancien, ou mal recopié.
+  </Fragment>
+  <p>
+    <a class="button" href="/">
+      Revenir à l'accueil
+    </a>
+  </p>
+  <Assembly parts={found} class="drawing" />
+</Document>
+
+<style>
+  .drawing {
+    width: min(15rem, 60vw);
+    margin-top: 3rem;
+  }
+
+  @media (min-width: 62rem) {
+    .drawing {
+      width: 18rem;
+      margin: -9rem clamp(2rem, 8vw, 8rem) 0 auto;
+    }
+  }
+</style>

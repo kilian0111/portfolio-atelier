@@ -1,0 +1,91 @@
+---
+/** Une livraison rejouée cinquante fois plus vite, étape par étape : quand tout passe, puis quand un test échoue. */
+import { lengthOf, renderTimeline } from '../../../shared/timeline.ts';
+import { replayPipeline, SCROLLY_PIPELINE } from '../../lib/scrolly.ts';
+import Choices from './Choices.astro';
+
+const [passed, failed] = replayPipeline(SCROLLY_PIPELINE);
+---
+
+<figure class="demo pipeline">
+  <div class="screen">
+    <p class="clock" aria-hidden="true"></p>
+    <ol class="timeline state state-1" set:html={renderTimeline(passed)} />
+    <ol class="timeline state state-2" set:html={renderTimeline(failed, lengthOf(passed))} />
+  </div>
+  <Choices
+    name="livraison"
+    invitation="Relancez la livraison"
+    choices={[
+      { name: 'Tout passe', result: 'La préproduction est à jour en 4 min 24.' },
+      {
+        name: 'Un test échoue',
+        result: 'Tout s’arrête là : ni la base ni la préproduction n’ont été touchées.',
+      },
+    ]}
+  />
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  /* Le chronomètre : un nombre entier que la feuille de style fait avancer. */
+  .clock {
+    counter-reset: elapsed var(--elapsed, 264);
+    font-size: var(--h3);
+    font-stretch: 118%;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock::before {
+    content: counter(elapsed) ' s';
+  }
+
+  .pipeline:has(label:nth-of-type(2) :checked) .clock {
+    --elapsed: 199;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Le temps avance à vitesse constante : 264 secondes en 5,28. */
+    .clock,
+    .timeline :global(svg) {
+      animation-duration: 5.28s;
+      animation-timing-function: linear;
+      animation-fill-mode: backwards;
+    }
+
+    .clock {
+      animation-name: count;
+    }
+
+    .timeline :global(svg) {
+      animation-name: wipe;
+    }
+
+    /* Le chronomètre s'arrête avec le test, au bout de 199 secondes. Un autre nom, pour qu'il reparte de zéro. */
+    .pipeline:has(label:nth-of-type(2) :checked) .clock {
+      animation-name: count-again;
+      animation-duration: 3.98s;
+    }
+  }
+
+  @property --elapsed {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 264;
+  }
+
+  @keyframes count {
+    from {
+      --elapsed: 0;
+    }
+  }
+
+  @keyframes count-again {
+    from {
+      --elapsed: 0;
+    }
+  }
+</style>

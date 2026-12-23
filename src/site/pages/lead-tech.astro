@@ -1,0 +1,281 @@
+---
+import { SITE } from '../../shared/site.ts';
+import Cartouche from '../components/Cartouche.astro';
+import Chapter from '../components/Chapter.astro';
+import Extract from '../components/demos/Extract.astro';
+import Fork from '../components/Fork.astro';
+import Route from '../components/Route.astro';
+import Document from '../layouts/Document.astro';
+import { EXTRACTS } from '../lib/extracts.ts';
+import { DECISIONS, GAPS, SUMMARY } from '../lib/lead-tech.ts';
+import { THIS_SITE } from '../lib/weight.ts';
+
+const team = {
+  'Ce que j’apporte': [
+    ['Toute la chaîne', 'De l’écran au réseau, j’ai travaillé à chaque étage.'],
+    ['Des explications', 'Un choix, une panne, une procédure : je l’écris pour celui qui suivra.'],
+    ['Un coup de main', 'Quand un collègue est coincé, je m’arrête et on cherche ensemble.'],
+    ['Moins de tâches répétées', 'Elles finissent dans une tâche planifiée ou une chaîne de livraison.'],
+  ],
+  'Ce que j’attends de vous': [
+    ['Des relectures exigeantes', 'C’est là que je progresse le plus vite.'],
+    ['Le pourquoi des choix', 'Je défends mieux une règle quand je sais d’où elle vient.'],
+    ['L’autonomie, peu à peu', 'Des tickets d’abord, un sujet entier ensuite.'],
+    ['Du travail à deux', 'Sur ce qui est difficile, ou sur ce que je découvre.'],
+  ],
+} as const;
+
+const defect = [
+  {
+    name: 'Le symptôme',
+    detail:
+      'La page « Suivez une requête » affiche une durée inconnue. Seulement en ligne, et seulement en HTTP/3.',
+  },
+  {
+    name: 'La cause',
+    detail:
+      'Cloudflare envoie toujours deux durées, et laisse à zéro celle qui ne sert pas. Le code s’arrêtait à la première.',
+  },
+  { name: 'Un test qui échoue', detail: 'Il reprend la vraie réponse, relevée sur le site publié.' },
+  { name: 'Le correctif', detail: 'Une ligne : zéro ne compte plus comme une mesure.', own: true },
+  {
+    name: 'Le garde-fou',
+    detail: 'Après chaque mise en ligne, un contrôle interroge le vrai site en HTTP/3.',
+  },
+];
+
+const files = [
+  { path: 'src/offer/analysis.ts', about: 'lit votre annonce, sans IA' },
+  { path: 'src/worker', about: 'l’API, et tout ce qu’elle refuse' },
+  { path: 'src/site/lib/isometric.ts', about: 'la machine de l’accueil, calculée en trois dimensions' },
+  { path: 'tests/e2e/privacy.spec.ts', about: 'la preuve que rien ne part ailleurs' },
+];
+
+const topics = [
+  'Entre un clic et la réponse, que se passe-t-il, couche par couche ?',
+  'Comment prévenir 700 personnes avec une seule requête par minute ?',
+  'Qu’est-ce qui empêche une livraison d’abîmer la base de données ?',
+  'Comment garder 1 800 réseaux à l’écart les uns des autres ?',
+  'Comment savoir si le code écrit par une IA est bon ?',
+];
+---
+
+<Document
+  title="Pour les lead tech : les choix techniques de Kilian Marmilliot"
+  heading="Vous dirigez l'équipe ?"
+  description="Comment Kilian Marmilliot choisit une technique, ce qu’il fait avec et sans IA, ce qu’il n’a jamais utilisé, et où lire son code avant un entretien."
+>
+  <Fragment slot="lead">
+    Voici ce que je voudrais savoir à votre place : comment je choisis, ce que je fais sans IA, ce qui me
+    manque, et où lire mon code.
+  </Fragment>
+
+  <Cartouche facts={SUMMARY} class="summary" />
+
+  <section class="choices" aria-labelledby="choix">
+    <h2 id="choix">Comment je choisis</h2>
+    <p class="lead">
+      Quatre choix, faits entre 2022 et 2026. Les voies écartées butent, celle que j'ai prise continue. Elle a
+      toujours un prix.
+    </p>
+    <div class="forks">
+      {DECISIONS.map((decision) => (
+        <Fork decision={decision} />
+      ))}
+    </div>
+  </section>
+
+  <Chapter id="ia" title="Avec et sans IA">
+    <Route
+      stops={[
+        {
+          name: 'De 2020 à 2022, sans elle',
+          detail:
+            'Un stage, un CDD, une première année d’alternance. Les 118 tickets d’Hermès et ses rappels datent de là.',
+          own: true,
+        },
+        {
+          name: 'En 2023 et 2024, elle m’aide',
+          detail: 'Pendant mon mastère, Scrolly compris. L’essentiel du code est encore écrit à la main.',
+          own: true,
+        },
+        {
+          name: 'En 2026, elle écrit et je dirige',
+          detail: 'Éclair et ce site. Je conçois, je décide, je vérifie ; elle écrit le code et les tests.',
+        },
+      ]}
+    >
+      Carrés pleins : le code est de ma main, en tout ou pour l'essentiel.
+    </Route>
+    <p>Comment savoir si ce qu'elle écrit est bon ? Pour ce site, trois contrôles répondent :</p>
+    <ul>
+      <li>des tests écrits avant le code ;</li>
+      <li>un outil qui abîme ce code exprès, pour vérifier que les tests s'en aperçoivent ;</li>
+      <li>rien de publié tant qu'un seul échoue.</li>
+    </ul>
+  </Chapter>
+
+  <Chapter id="equipe" title="En équipe">
+    <div class="team">
+      {Object.entries(team).map(([title, points]) => (
+        <div>
+          <h3>{title}</h3>
+          <dl>
+            {points.map(([name, text]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd class="soft">{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </Chapter>
+
+  <Chapter id="manque" title="Ce qui me manque">
+    <p>Autant le savoir avant l'entretien :</p>
+    <dl class="gaps">
+      {GAPS.map(({ name, text }) => (
+        <div>
+          <dt class="sign absent">{name}</dt>
+          <dd class="soft">{text}</dd>
+        </div>
+      ))}
+    </dl>
+    <p>
+      TypeScript, Docker et la livraison continue, je les ai pratiqués en projet, jamais en entreprise. Et mon
+      anglais est meilleur à l'écrit qu'à l'oral.
+    </p>
+    <p>
+      Votre annonce demande autre chose ? <a href="/offre">L'analyse d'offre</a> répond outil par outil.
+    </p>
+  </Chapter>
+
+  <Chapter id="defaut" title="Un défaut, du symptôme au correctif">
+    <p>
+      Celui-ci est récent : il date de décembre 2026, et de ce site. Tous les tests passaient, parce qu'ils
+      répétaient la même supposition que le code.
+    </p>
+    <Route stops={defect}>Carré plein : la seule ligne de code qui a changé.</Route>
+    <Extract code={EXTRACTS.roundTripFix} language="ts">
+      Le défaut et son correctif, dans le fichier « connection.ts » de ce site.
+    </Extract>
+    <p>
+      Un autre, trouvé en 2022 et sans IA : <a href="/projets/hermes#onglets">le piège des onglets</a>, dans
+      les rappels d'Hermès.
+    </p>
+  </Chapter>
+
+  <Chapter id="verifier" title="Vérifiez par vous-même">
+    <ul>
+      <li>
+        Ouvrez l'onglet « Réseau » de votre navigateur, puis l'accueil : {THIS_SITE.requests} fichiers, aucun
+        script, aucun cookie.
+      </li>
+      <li>
+        <a href="/experiences/requete">Envoyez une requête</a> au serveur : il vous raconte son trajet, avec
+        ses mesures.
+      </li>
+      <li>Lisez les en-têtes de sécurité, depuis votre terminal :</li>
+    </ul>
+    <pre><code>curl -sI {SITE.url}</code></pre>
+    <p>
+      Et <a href={SITE.code}>le code de ce site</a> est public. À ouvrir d'abord :
+    </p>
+    <ul>
+      {files.map(({ path, about }) => (
+        <li>
+          <a href={`${SITE.code}/tree/main/${path}`}>{path}</a>, {about}
+        </li>
+      ))}
+    </ul>
+  </Chapter>
+
+  <Chapter id="entretien" title="De quoi remplir un entretien">
+    <p>Posez-moi une de ces questions, puis creusez :</p>
+    <ul>
+      {topics.map((topic) => (
+        <li>{topic}</li>
+      ))}
+    </ul>
+    <p class="actions">
+      <a class="button" href="/contact">
+        M'écrire
+      </a>
+      <a class="button quiet" href="/cv">
+        Voir mon CV
+      </a>
+    </p>
+  </Chapter>
+</Document>
+
+<style>
+  .choices {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: clamp(3rem, 7vw, 5rem) clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .choices h2 {
+    font-size: min(var(--longest-word), var(--h2));
+  }
+
+  .choices .lead {
+    max-width: 44rem;
+  }
+
+  .forks {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .team {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .team > div,
+  dl {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  dt {
+    font-weight: 650;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--small);
+  }
+
+  .gaps dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .team,
+    .gaps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 2rem;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .forks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

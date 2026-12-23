@@ -1,0 +1,229 @@
+---
+import Chapter from '../../components/Chapter.astro';
+import Circuit from '../../components/demos/Circuit.astro';
+import Counts from '../../components/demos/Counts.astro';
+import Extract from '../../components/demos/Extract.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { EXTRACTS } from '../../lib/extracts.ts';
+
+const options = [
+  {
+    name: 'Interroger le serveur chaque minute',
+    closedTab: 'Non',
+    verdict: 'Jusqu’à 700 requêtes par minute, quand la limite est à 15.',
+  },
+  {
+    name: 'Server-Sent Events',
+    closedTab: 'Non',
+    verdict: 'Une connexion ouverte par conseiller : la plus gourmande en ressources.',
+  },
+  {
+    name: 'WebSocket',
+    closedTab: 'Non',
+    verdict: 'Sobre, mais muet dès que l’onglet est fermé.',
+  },
+  {
+    name: 'Push API',
+    closedTab: 'Oui',
+    verdict: 'Retenue. Seule réserve en 2022 : pas encore disponible sur iPhone.',
+    chosen: true,
+  },
+];
+---
+
+<CaseStudy
+  id="hermes"
+  description="Comment Kilian Marmilliot a conçu les rappels d’Hermès, le logiciel du groupe Valority : quatre techniques comparées, une seule requête par minute."
+  facts={{
+    'Le logiciel': 'Suivi des clients du groupe Valority, à Lyon',
+    'Mon rôle': 'Développeur full-stack, dans une équipe de cinq',
+    Période: '2020 – 2024 : un stage, un CDD, puis trois ans d’alternance',
+    Outils: 'Java, Spring, Hibernate, SQL Server, Vue.js',
+  }}
+>
+  <Fragment slot="lead">
+    Prévenir chaque conseiller au bon moment, même quand l'application est fermée, avec une seule requête par
+    minute pour tout le monde.
+  </Fragment>
+
+  <Chapter id="probleme" title="Des rendez-vous qui n'existaient pas">
+    <p>
+      Pour penser à rappeler un client, les conseillers inscrivaient de faux rendez-vous dans leur agenda.
+      Leurs managers, eux, suivaient des rendez-vous qui n'auraient jamais lieu.
+    </p>
+    <p>
+      On m'a confié la conception d'un système de rappels, seul, en 100 heures. Le cahier des charges fixait
+      des limites nettes :
+    </p>
+    <ul>
+      <li>700 personnes connectées en même temps ;</li>
+      <li>15 requêtes par minute au plus vers la base de données ;</li>
+      <li>5 % de processeur et 100 Mo de mémoire au plus ;</li>
+      <li>une alerte à l'heure dite, à 15 secondes près.</li>
+    </ul>
+  </Chapter>
+
+  <Chapter id="techniques" title="Quatre façons de prévenir quelqu'un">
+    <p>
+      J'ai comparé quatre techniques avant d'écrire la première ligne de code. La question qui les départage :
+      que se passe-t-il quand le conseiller ferme l'onglet ?
+    </p>
+    <Circuit scene="reminders">
+      Les numéros renvoient au tableau. Le relais est le service de notification du navigateur ; le service
+      worker, en couleur, un petit script qui reste quand la page est fermée.
+    </Circuit>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Technique</th>
+          <th scope="col">Prévient onglet fermé</th>
+          <th scope="col">Ce qui a tranché</th>
+        </tr>
+      </thead>
+      <tbody>
+        {options.map(({ name, closedTab, verdict, chosen }, index) => (
+          <tr class:list={{ chosen }}>
+            <th scope="row">
+              {index + 1}. {name}
+            </th>
+            <td>
+              <span class="label" aria-hidden="true">
+                Prévient onglet fermé :
+              </span>
+              {closedTab}
+            </td>
+            <td>{verdict}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>
+      Avec la Push API, c'est le service worker qui reçoit l'alerte, à la place de la page. En échange, le
+      message passe par un tiers, le relais. Il voyage donc chiffré : ce tiers le transporte sans pouvoir le
+      lire.
+    </p>
+  </Chapter>
+
+  <Chapter id="requete" title="Une question pour tout le monde">
+    <p>
+      Chaque minute, une tâche planifiée ne pose qu'une question à la base : quels rappels faut-il envoyer
+      maintenant, tous conseillers confondus ? Le serveur les répartit ensuite entre les appareils abonnés.
+    </p>
+    <Counts
+      rows={[
+        { label: 'Si chaque page interrogeait le serveur', count: 700 },
+        { label: 'Limite du cahier des charges', count: 15 },
+        { label: 'Système réalisé', count: 1, main: true },
+      ]}
+    >
+      Un carré par requête : ce que la base reçoit chaque minute, pour 700 personnes connectées.
+    </Counts>
+    <p>
+      Et tant qu'un onglet est ouvert, il ne demande rien au serveur : la liste des rappels est chargée à la
+      connexion, puis le navigateur surveille l'heure lui-même.
+    </p>
+  </Chapter>
+
+  <Chapter id="onglets" title="Le piège des onglets">
+    <p>
+      L'alerte bloque Hermès dans tous les onglets, tant que le conseiller n'a pas répondu. Répondre dans l'un
+      doit donc libérer les autres. Les onglets partagent le même espace de stockage, et le navigateur les
+      prévient à chaque changement.
+    </p>
+    <p>Tous, sauf celui qui a fait le changement. Le mien gardait donc ses anciennes données à l'écran.</p>
+    <Circuit scene="tabs">
+      Une coche : l'onglet est libéré. Une croix : il est encore bloqué, alors que le conseiller vient d'y
+      répondre.
+    </Circuit>
+    <Extract code={EXTRACTS.hermesTabs} language="ts">
+      Le principe : un second événement, émis à la main.
+    </Extract>
+    <p>
+      Les onze tickets ont tenu dans les 100 heures. Quand j'ai présenté le projet, en mai 2022, le code était
+      en relecture.
+    </p>
+  </Chapter>
+
+  <Chapter id="quotidien" title="Et le reste de l'année">
+    <p>
+      Ma première année d'alternance s'est terminée sur 118 tickets, chacun relu par un autre développeur
+      avant sa mise en production. Quelques-uns :
+    </p>
+    <ul>
+      <li>
+        des contacts répartis entre les agences selon un poids fixé par leur directeur. L'algorithme se
+        souvient de qui a déjà reçu, comme un répartiteur de charge entre des serveurs ;
+      </li>
+      <li>
+        des diaporamas de réunion qui se remplissent seuls, chaque mois, avec les chiffres du logiciel ;
+      </li>
+      <li>des dossiers clients envoyés aux partenaires sous mot de passe ;</li>
+      <li>d'anciens écrans réécrits en composants Vue.js, puis le passage de Vue 2 à Vue 3.</li>
+    </ul>
+  </Chapter>
+</CaseStudy>
+
+<style>
+  th,
+  td {
+    padding: 0.8rem 1rem 0.8rem 0;
+    border-top: 1px solid var(--line);
+    font-weight: 400;
+    line-height: 1.4;
+    vertical-align: top;
+  }
+
+  thead th {
+    border: 0;
+    color: var(--ink-soft);
+    font-size: var(--small);
+  }
+
+  tbody th {
+    font-stretch: 105%;
+    font-weight: 600;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .chosen > * {
+    border-top: 3px solid var(--accent);
+    font-weight: 600;
+  }
+
+  /* Sur petit écran, chaque technique devient un bloc. */
+  @media (width < 40rem) {
+    thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    tr {
+      display: grid;
+      padding-block: 0.9rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .chosen {
+      border-top: 3px solid var(--accent);
+    }
+
+    tr > * {
+      padding: 0;
+      border: 0 !important;
+    }
+
+    thead tr {
+      padding: 0;
+    }
+
+    .label {
+      display: inline;
+    }
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+/** Un choix technique, dessiné comme un aiguillage : les voies écartées butent, celle que j'ai prise continue. */
+import type { Decision } from '../lib/lead-tech.ts';
+
+interface Props {
+  decision: Decision;
+}
+
+const { title, project, href, need, rejected, chosen, price } = Astro.props.decision;
+---
+
+<article>
+  <h3>{title}</h3>
+  <p class="project">
+    <a href={href}>{project}</a>
+  </p>
+  <p>{need}</p>
+  <ul>
+    {rejected.map(({ name, why }) => (
+      <li>
+        <strong>
+          <span class="visually-hidden">Écarté :</span> {name}
+        </strong>
+        <span class="soft">{why}</span>
+      </li>
+    ))}
+    <li class="chosen">
+      <strong>
+        <span class="visually-hidden">Choisi :</span> {chosen.name}
+      </strong>
+      <span>{chosen.why}</span>
+    </li>
+  </ul>
+  <p class="price">
+    <strong>Le prix à payer.</strong> {price}
+  </p>
+</article>
+
+<style>
+  article {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .project {
+    margin-top: -0.6rem;
+    font-size: var(--small);
+  }
+
+  .project a {
+    text-decoration-color: var(--accent);
+  }
+
+  ul {
+    --track: 4px;
+    --turn: 0.75em;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    padding: 0 0 1.1rem 3.1rem;
+    line-height: 1.45;
+  }
+
+  li > .soft {
+    font-size: var(--small);
+  }
+
+  strong {
+    font-stretch: 108%;
+    font-weight: 650;
+  }
+
+  /* Ces tracés portent du sens : on les garde en contraste élevé. */
+  li::before,
+  li::after {
+    content: '';
+    position: absolute;
+    forced-color-adjust: none;
+  }
+
+  /* La voie principale, qui passe devant chaque voie écartée. */
+  li::before {
+    inset: 0 auto 0 0.5rem;
+    width: var(--track);
+    background: var(--accent);
+    transform-origin: top;
+  }
+
+  /* Une voie écartée part, puis bute. */
+  li::after {
+    top: calc(var(--turn) - 0.45rem);
+    left: calc(0.5rem + var(--track));
+    width: 1.6rem;
+    height: 0.9rem;
+    background:
+      linear-gradient(var(--edge) 0 0) 0 50% / 100% 2px no-repeat,
+      linear-gradient(var(--edge) 0 0) 100% 0 / 3px 100% no-repeat;
+  }
+
+  .chosen {
+    padding-bottom: 0;
+  }
+
+  /* La voie prise tourne… */
+  .chosen::before {
+    inset: 0 auto auto 0.5rem;
+    width: 1.5rem;
+    height: calc(var(--turn) + var(--track) / 2);
+    border: solid var(--accent);
+    border-width: 0 0 var(--track) var(--track);
+    border-bottom-left-radius: 0.7rem;
+    background: none;
+  }
+
+  /* …et repart en flèche. */
+  .chosen::after {
+    top: calc(var(--turn) - 0.5rem);
+    left: 1.75rem;
+    width: 0.85rem;
+    height: 1rem;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .price {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--small);
+  }
+
+  /* Le tracé descend avec la page, puis tourne. Sa pointe reste sur la même ligne de l'écran : il avance d'un trait. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      li::before,
+      .chosen::after {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view(block 0% 28%);
+        animation-range: entry 0% entry 100%;
+      }
+
+      li:not(.chosen)::before {
+        animation-name: lay-track;
+      }
+
+      .chosen::before,
+      .chosen::after {
+        animation-name: turn-off;
+        animation-range-end: entry calc(100% + 3rem);
+      }
+    }
+  }
+
+  @keyframes lay-track {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes turn-off {
+    from {
+      opacity: 0;
+      transform: translateX(-0.75rem);
+    }
+  }
+</style>

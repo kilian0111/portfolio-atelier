@@ -1,0 +1,81 @@
+---
+/** Les questions d'un premier entretien, et mes réponses. */
+import Dimension from './Dimension.astro';
+const questions = [
+  {
+    ask: 'Pourquoi revenir en entreprise ?',
+    answer:
+      'Développer me manque. Je veux retrouver une équipe, travailler sur de plus grands projets et progresser plus vite.',
+  },
+  {
+    ask: 'Quand et où ?',
+    answer: 'Sous un à trois mois, en région lyonnaise. Sur place, hybride ou à distance, je suis ouvert.',
+  },
+  {
+    ask: 'Que ne savez-vous pas faire ?',
+    answer:
+      'Je n’ai jamais utilisé Spring Boot, Angular ni Kubernetes, par exemple. L’analyse d’offre le dit pour chaque outil.',
+  },
+  {
+    ask: 'Et l’anglais ?',
+    answer:
+      'Je lis une documentation, j’écris un message et je suis une réunion. Prendre la parole me reste à travailler.',
+  },
+  {
+    ask: 'Savez-vous coder sans IA ?',
+    answer:
+      'Oui. Jusqu’en 2022, tout mon code a été écrit sans elle, dont les rappels d’Hermès et les 118 tickets d’une année.',
+  },
+  {
+    ask: 'Une IA a fait ce site ?',
+    answer:
+      'Je l’ai fait avec Claude. J’ai fixé les objectifs, fourni les faits et tranché ; l’IA a écrit le code, les tests et une première version des textes.',
+  },
+];
+---
+
+<section class="page questions" aria-labelledby="questions">
+  <Dimension file="Questions.astro" />
+  <h2 id="questions">Vos questions</h2>
+  <dl>
+    {questions.map(({ ask, answer }) => (
+      <div>
+        <dt>{ask}</dt>
+        <dd>{answer}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .questions {
+    display: grid;
+    gap: 2rem clamp(2.5rem, 5vw, 4.5rem);
+    padding-block: calc(var(--space) / 2);
+  }
+
+  dl > div {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 44rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    font-size: 1.1875em;
+    font-stretch: 108%;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media (min-width: 72rem) {
+    .questions {
+      grid-template-columns: var(--side) minmax(0, 1fr);
+    }
+  }
+</style>

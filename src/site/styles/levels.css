@@ -1,0 +1,48 @@
+/*
+ * Les niveaux d'une compétence, partout pareils : plein, à moitié, vide, barré.
+ * Le signe se lit sans la couleur, et la légende le nomme. Il est peint derrière une espace insécable :
+ * à la fin d'un mot, il ne passe donc jamais seul à la ligne.
+ */
+.work,
+.project,
+.tried,
+.absent {
+  --ring: radial-gradient(circle closest-side, transparent 66%, var(--level) 72% 94%, transparent) 50% /
+    0.76em 0.76em no-repeat;
+}
+
+.work {
+  --level: var(--accent);
+  --sign: radial-gradient(circle closest-side, var(--level) 94%, transparent) 50% / 0.76em 0.76em no-repeat;
+}
+
+.project {
+  --level: var(--trace);
+  --sign:
+    var(--ring),
+    radial-gradient(circle at 100% 50%, var(--level) 0.34em, transparent 0.36em) calc(50% - 0.19em) 50% /
+      0.38em 0.76em no-repeat;
+}
+
+.tried {
+  --level: var(--ink-soft);
+  --sign: var(--ring);
+}
+
+.absent {
+  --level: var(--ink-soft);
+  --sign: linear-gradient(var(--level) 0 0) 50% / 0.76em 0.14em no-repeat;
+}
+
+mark:is(.work, .project, .tried, .absent)::after,
+:is(.work, .project, .tried, .absent) > :is(h2, h3)::before,
+.sign::before {
+  content: '\00a0';
+  flex: none;
+  padding-inline: 0.27em;
+  background: var(--sign);
+  /* Il porte du sens : on le garde en contraste élevé comme sur le papier. */
+  forced-color-adjust: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}

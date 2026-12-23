@@ -1,0 +1,59 @@
+/* Une frise, dessinée à la construction ou par le serveur : voir « shared/timeline.ts ». */
+.screen {
+  padding: 0.9rem 1.1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: 7rem 1fr 4.75rem;
+  align-items: center;
+  gap: 0 0.75rem;
+  font-size: var(--small);
+  line-height: 1.9;
+}
+
+/* Sur un téléphone, la barre passe sous le nom : elle garde toute la largeur. */
+@media (width < 40rem) {
+  .timeline li {
+    grid-template-columns: 1fr auto;
+    margin-bottom: 0.35rem;
+  }
+
+  .timeline svg {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+}
+
+.timeline svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.timeline rect {
+  fill: var(--accent);
+}
+
+.timeline .track {
+  stroke: var(--line);
+}
+
+.timeline path {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.timeline .done {
+  stroke: #14181a;
+}
+
+.timeline .failed {
+  stroke: var(--error);
+}
+
+.timeline .time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

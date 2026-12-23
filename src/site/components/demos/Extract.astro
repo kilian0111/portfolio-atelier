@@ -1,0 +1,45 @@
+---
+/** Un extrait de code, coloré à la construction du site. */
+import { fitToFrame } from '../../lib/extracts.ts';
+import { highlight, type Language } from '../../lib/highlight.ts';
+
+interface Props {
+  code: string;
+  language: Language;
+}
+
+const { code, language } = Astro.props;
+const fitted = language === 'ts' ? await fitToFrame(code) : code;
+---
+
+<figure>
+  <pre><code set:html={highlight(fitted, language)} /></pre>
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  code :global(b) {
+    color: var(--trace);
+    font-weight: 700;
+  }
+
+  code :global(.string) {
+    color: var(--main-edge);
+  }
+
+  code :global(.comment) {
+    color: var(--ink-soft);
+  }
+
+  figcaption {
+    font-size: var(--small);
+  }
+</style>

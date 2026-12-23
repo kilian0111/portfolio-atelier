@@ -1,0 +1,38 @@
+---
+/** L'établi : le texte à gauche, la machine à droite, qui s'assemble pendant qu'on lit. */
+import Controls from '../machine/Controls.astro';
+import Machine from '../machine/Machine.astro';
+import Hero from './Hero.astro';
+import Proofs from './Proofs.astro';
+---
+
+<div class="page bench">
+  <Hero />
+  <div class="view">
+    <Machine>
+      <Controls />
+    </Machine>
+  </div>
+  <Proofs />
+</div>
+
+<style>
+  .view {
+    padding-block: 1rem 2rem;
+  }
+
+  @media (min-width: 62rem) {
+    .bench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(37vw, 32rem);
+      column-gap: clamp(1.5rem, 4vw, 4rem);
+      /* Les preuves donnent le rythme à la machine, qui est dans une autre colonne. */
+      timeline-scope: --proof-1, --proof-2, --proof-3, --proof-4, --proof-5;
+    }
+
+    .view {
+      grid-area: 1 / 2 / 3 / 3;
+      padding-block: 0;
+    }
+  }
+</style>

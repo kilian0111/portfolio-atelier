@@ -1,0 +1,89 @@
+---
+/** La machine terminée et sous tension : les voyants s'allument de bas en haut quand elle entre à l'écran. */
+import { PARTS } from '../../lib/machine.ts';
+import Part from './Part.astro';
+
+interface Props {
+  /** La page a déjà dessiné la machine plus haut. */
+  again?: boolean;
+  class?: string;
+}
+
+const { again = false, class: className, ...styles } = Astro.props;
+---
+
+<div class:list={['assembled', className]} {...styles} aria-hidden="true">
+  {PARTS.map((part) => (
+    <Part part={part} class="plate" again={again} />
+  ))}
+</div>
+
+<style>
+  .assembled {
+    display: grid;
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 45%, transparent));
+  }
+
+  .plate {
+    position: relative;
+    width: 100%;
+  }
+
+  .plate + .plate {
+    margin-top: -50%;
+  }
+
+  .plate:nth-child(1) {
+    z-index: 5;
+  }
+
+  .plate:nth-child(2) {
+    z-index: 4;
+  }
+
+  .plate:nth-child(3) {
+    z-index: 3;
+  }
+
+  .plate:nth-child(4) {
+    z-index: 2;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .plate {
+        animation-name: switch-on;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 45% cover 50%;
+      }
+
+      .plate:nth-child(5) {
+        animation-range: cover 5% cover 15%;
+      }
+
+      .plate:nth-child(4) {
+        animation-range: cover 15% cover 22%;
+      }
+
+      .plate:nth-child(3) {
+        animation-range: cover 24% cover 32%;
+      }
+
+      .plate:nth-child(2) {
+        animation-range: cover 34% cover 41%;
+      }
+    }
+  }
+
+  @keyframes switch-on {
+    from {
+      --rim: var(--engraving);
+    }
+
+    to {
+      --rim: var(--accent);
+    }
+  }
+</style>

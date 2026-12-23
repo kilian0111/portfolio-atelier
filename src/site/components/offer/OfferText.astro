@@ -1,0 +1,68 @@
+---
+/** Le texte d'une offre, où les mots reconnus sont encadrés de repères, comme sur un viseur. */
+interface Props {
+  html: string;
+  id?: string;
+}
+
+const { html, id } = Astro.props;
+---
+
+<p id={id} class="offer" set:html={html} />
+
+<style>
+  .offer {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.95;
+  }
+
+  /* Deux coins par repère. Le texte reste à l'encre : la couleur double seulement le signe qui suit. */
+  .offer :global(mark) {
+    --length: 0.5em;
+
+    padding: 0.18em 0.32em;
+    background-image:
+      linear-gradient(var(--level) 0 0), linear-gradient(var(--level) 0 0), linear-gradient(var(--level) 0 0),
+      linear-gradient(var(--level) 0 0);
+    background-position:
+      0 0,
+      0 0,
+      100% 100%,
+      100% 100%;
+    background-repeat: no-repeat;
+    background-size:
+      var(--length) 2px,
+      2px var(--length),
+      var(--length) 2px,
+      2px var(--length);
+    background-color: color-mix(in srgb, var(--level) 13%, transparent);
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .offer :global(mark:not(.answer))::after {
+    margin-left: 0.3em;
+  }
+
+  .offer :global(.answer) {
+    --level: transparent;
+
+    padding-inline: 0;
+    background: none;
+    font-weight: inherit;
+    text-decoration: underline dotted 0.1em var(--ink-soft);
+  }
+
+  /* Un repère qui se referme sur son mot. Chaque page choisit quand. */
+  @keyframes lock {
+    from {
+      background-color: transparent;
+      background-size:
+        0 2px,
+        2px 0,
+        0 2px,
+        2px 0;
+    }
+  }
+</style>

@@ -1,0 +1,141 @@
+---
+/** Les cinq preuves, de ce qu'on voit d'une application à ce qui la porte. */
+import { EXTRACTS } from '../../lib/extracts.ts';
+import { SCROLLY_LOAD_TEST, SCROLLY_PIPELINE } from '../../lib/scrolly.ts';
+import Circuit from '../demos/Circuit.astro';
+import Crowd from '../demos/Crowd.astro';
+import Extract from '../demos/Extract.astro';
+import Pipeline from '../demos/Pipeline.astro';
+import Technique from '../demos/Technique.astro';
+import NetworkGrid from '../NetworkGrid.astro';
+import Ruler from '../Ruler.astro';
+import Note from './Note.astro';
+import Proof from './Proof.astro';
+
+const steps = SCROLLY_PIPELINE.map(({ seconds }) => seconds);
+const deliveryTime = steps.reduce((total, seconds) => total + seconds, 0);
+---
+
+<div id="preuves">
+  <Proof part="interface" link={{ href: '/projets/hermes', label: 'Lire l’étude de cas Hermès' }}>
+    <Fragment slot="lead">
+      Trois ans sur Hermès, le logiciel où les conseillers du groupe Valority gèrent leurs clients, leurs
+      contrats et leurs rendez-vous.
+    </Fragment>
+    <p>
+      J'y suis entré en stage. L'entreprise m'a rappelé en CDD, puis gardé en alternance. J'y ai réécrit
+      d'anciens écrans en composants Vue.js, avant de passer de Vue 2 à Vue 3.
+    </p>
+    <Ruler value="118 tickets en un an" max={118} step={1}>
+      118 tickets terminés en un an, chacun relu par un autre développeur avant d'être livré.
+    </Ruler>
+    <Note>La règle est une seule ligne en pointillés, réglée pour tracer un trait par ticket.</Note>
+    <Technique slot="technique" about="L'onglet qui restait bloqué, et le correctif">
+      <p>
+        Un rappel bloque Hermès dans tous les onglets jusqu'à la réponse du conseiller. Répondre dans l'un
+        doit libérer les autres, mais le navigateur ne prévient pas celui qui a répondu.
+      </p>
+      <Circuit scene="tabs">Une coche : l'onglet est libéré. Une croix : il reste bloqué.</Circuit>
+      <Extract code={EXTRACTS.hermesTabs} language="ts">
+        Le principe du correctif.
+      </Extract>
+    </Technique>
+  </Proof>
+
+  <Proof part="api" link={{ href: '/projets/scrolly', label: 'Lire l’étude de cas Scrolly' }}>
+    <Fragment slot="lead">
+      Une API en NestJS, écrite à deux pour Scrolly, notre projet de fin d'études. Avant elle, celle d'Hermès,
+      en Java et Spring.
+    </Fragment>
+    <p>
+      Offres, messagerie en direct, notifications : je l'ai ensuite mise à l'épreuve d'une foule qui grossit
+      pendant une minute. Aucune erreur sur 1 050 requêtes.
+    </p>
+    <Ruler value="39,3 ms" max={100} to={39.3} step={5}>
+      95 % des réponses en moins de 39,3 ms. La règle s'arrête à 100 ms, la plus lente en a pris 97.
+    </Ruler>
+    <Note>
+      Chaque trait de la machine est calculé : <code>x' = (x – y) · cos 30°</code> et{' '}
+      <code>y' = (x + y) · sin 30° – z</code>.
+    </Note>
+    <Technique slot="technique" about="La foule du test, et une vraie requête à suivre">
+      <Crowd test={SCROLLY_LOAD_TEST}>
+        Un carré par requête, une colonne par seconde : de 5 visiteurs par seconde à 30.
+      </Crowd>
+      <p>
+        L'API de ce site se laisse suivre, elle aussi.
+        <a href="/experiences/requete/trace#resultat">Envoyez-lui une vraie requête</a> et lisez son trajet.
+      </p>
+    </Technique>
+  </Proof>
+
+  <Proof part="donnees" link={{ href: '/projets/hermes#requete', label: 'Voir comment j’ai fait' }}>
+    <Fragment slot="lead">
+      Prévenir 700 personnes au bon moment, avec une seule requête par minute pour tout le monde.
+    </Fragment>
+    <p>
+      Pour ne rien oublier, les conseillers inscrivaient de faux rendez-vous dans leur agenda. J'ai conçu à la
+      place un système de rappels, seul, en cent heures, sur une base SQL Server.
+    </p>
+    <Ruler value="1 requête par minute" max={15} to={1} step={1}>
+      Le cahier des charges autorisait quinze requêtes par minute. Le système en fait une.
+    </Ruler>
+    <Note>
+      La machine s'assemble avec le défilement : en CSS, avec <code>animation-timeline</code>.
+    </Note>
+    <Technique slot="technique" about="Quatre techniques comparées avant de coder">
+      <p>
+        Le plus dur était de choisir. J'ai comparé : 1. interroger le serveur chaque minute, 2. Server-Sent
+        Events, 3. WebSocket, 4. Push API.
+      </p>
+      <Circuit scene="reminders">
+        En couleur, le service worker : un petit script qui reste dans le navigateur quand la page est fermée.
+      </Circuit>
+    </Technique>
+  </Proof>
+
+  <Proof part="livraison" link={{ href: '/projets/scrolly#livraison', label: 'Voir les six étapes' }}>
+    <Fragment slot="lead">Du « push » à la préproduction en moins de cinq minutes, sans y toucher.</Fragment>
+    <p>
+      Sur Scrolly, je me suis aussi chargé de l'infrastructure et de la sécurité : conteneurs Docker,
+      supervision, sauvegarde chaque soir, plan de reprise. Si un test échoue, rien n'est livré.
+    </p>
+    <Ruler value="4 min 24" max={deliveryTime} segments={steps} step={10}>
+      Récupérer le code, le construire, le tester, l'analyser, mettre la base à jour, déployer. Une graduation
+      vaut dix secondes.
+    </Ruler>
+    <Note>
+      Les schémas à déplier sont du HTML : une balise <code>{'<details>'}</code>, des boutons, et{' '}
+      <code>:has()</code> en CSS pour changer d'état.
+    </Note>
+    <Technique slot="technique" about="La livraison rejouée, avec ou sans erreur">
+      <Pipeline>Durées réelles, rejouées cinquante fois plus vite.</Pipeline>
+      <Extract code={EXTRACTS.scrollyPipeline} language="yaml">
+        Extrait abrégé de la chaîne que j'ai écrite : « needs » fait attendre l'étape d'avant.
+      </Extract>
+    </Technique>
+  </Proof>
+
+  <Proof
+    part="reseau"
+    link={{ href: '/projets/infrastructure-lycee', label: 'Voir comment la plateforme est construite' }}
+  >
+    <Fragment slot="lead">
+      Développeur de formation, j'ai appris le réseau en prenant en charge celui d'un lycée.
+    </Fragment>
+    <p>
+      De 2024 à 2026 : six serveurs, des sauvegardes, une supervision, et des réseaux isolés pour chaque
+      étudiant. En 2026, j'ai fini premier au concours national du CAPET d'informatique, option réseaux.
+    </p>
+    <NetworkGrid>
+      Un carré par réseau isolé : il y en avait près de 1 800. Un étudiant ne voyait que les siens.
+    </NetworkGrid>
+    <Note>Ces 1 800 carrés n'en sont qu'un : un motif SVG, répété 60 fois en largeur et 30 en hauteur.</Note>
+    <Technique slot="technique" about="Un paquet, trois destinations">
+      <Circuit scene="school">
+        Un schéma de principe, pas un plan de la plateforme. En couleur, le pare-feu que l'étudiant installe
+        lui-même.
+      </Circuit>
+    </Technique>
+  </Proof>
+</div>

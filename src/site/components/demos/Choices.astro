@@ -1,0 +1,84 @@
+---
+/** Ce qu'on peut essayer sur un schéma. Chaque choix dit son résultat : le dessin n'est jamais seul à le montrer. */
+interface Props {
+  /** Unique dans la page : il relie les boutons entre eux. */
+  name: string;
+  invitation: string;
+  choices: readonly { name: string; result: string }[];
+}
+
+const { name, invitation, choices } = Astro.props;
+---
+
+<fieldset>
+  <legend>{invitation}</legend>
+  {choices.map((choice, index) => (
+    <label>
+      <input type="radio" name={name} value={index + 1} checked={index === 0} />
+      <span>
+        <strong>{choice.name}</strong>
+        <span class="soft">{choice.result}</span>
+      </span>
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--choice, 11rem)), 1fr));
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0 0 0.6rem;
+    font-size: var(--small);
+    font-stretch: 108%;
+    font-weight: 650;
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    gap: 0.7rem;
+    padding: 0.75rem 0.9rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    font-size: var(--small);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  label:hover {
+    border-color: var(--edge);
+  }
+
+  label:has(:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 3px var(--accent);
+  }
+
+  input {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  input:checked {
+    border: 0.45rem solid var(--accent);
+  }
+
+  strong {
+    display: block;
+    font-weight: 650;
+  }
+</style>

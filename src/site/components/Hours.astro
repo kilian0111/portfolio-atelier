@@ -1,0 +1,66 @@
+---
+/** Une journée de vingt-quatre heures, dont une partie est allumée. */
+interface Props {
+  from: number;
+  to: number;
+}
+
+const { from, to } = Astro.props;
+const HOUR = 24;
+const hours = Array.from({ length: HOUR }, (_, hour) => ({ hour, lit: hour >= from && hour < to }));
+const marks = [from, 12, to];
+---
+
+<figure>
+  <svg viewBox="0 0 576 44" aria-hidden="true" focusable="false">
+    {hours.map(({ hour, lit }) => (
+      <rect class:list={['hour', { lit }]} x={hour * HOUR + 1} width={HOUR - 2} height="22" rx="1" />
+    ))}
+    {marks.map((hour) => (
+      <text x={hour * HOUR} y="41">
+        {hour} h
+      </text>
+    ))}
+  </svg>
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  svg {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .hour {
+    fill: var(--line);
+  }
+
+  .lit {
+    fill: var(--accent);
+  }
+
+  text {
+    fill: var(--ink-soft);
+    font-size: 15px;
+    text-anchor: middle;
+  }
+
+  /* Le dessin rétrécit avec l'écran : les heures grandissent d'autant, pour rester lisibles. */
+  @media (width < 40rem) {
+    text {
+      font-size: 24px;
+      transform: translateY(4px);
+    }
+  }
+
+  figcaption {
+    font-size: var(--small);
+  }
+</style>

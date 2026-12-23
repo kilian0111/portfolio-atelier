@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <title>Un qubit, deux côtés – Kilian Marmilliot</title>
+  </head>
+  <body>
+    <form action="/experiences/qubit/mesure#resultat">
+      <input type="hidden" id="essai" name="essai" value="1" />
+      <input id="angle" name="angle" type="range" min="0" max="180" step="5" value="90" />
+    </form>
+    <svg id="saber"><line class="blade" /></svg>
+    <p id="verdict">Cent qubits attendent.</p>
+    <svg id="measures"></svg>
+    <svg id="pairs"></svg>
+    <p id="connection">Mesurez d’abord un qubit.</p>
+  </body>
+</html>

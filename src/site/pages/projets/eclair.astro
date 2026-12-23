@@ -1,0 +1,118 @@
+---
+import Cartouche from '../../components/Cartouche.astro';
+import Chapter from '../../components/Chapter.astro';
+import Circuit from '../../components/demos/Circuit.astro';
+import Extract from '../../components/demos/Extract.astro';
+import Route from '../../components/Route.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { EXTRACTS } from '../../lib/extracts.ts';
+
+const ADVISORY = 'https://github.com/advisories/GHSA-c8pq-854x-25q2';
+
+/** La dernière campagne complète, celle de la version 6.5. */
+const campaign = {
+  'Unitaires et intégration': '14 917 tests',
+  Sécurité: '584 tests',
+  Compatibilité: '436 tests',
+  'De bout en bout': '275 tests',
+};
+---
+
+<CaseStudy
+  id="eclair"
+  description="Éclair, les quiz en classe que Kilian Marmilliot conçoit : un petit serveur dans la salle, aucun besoin d’Internet, et une campagne de tests avant chaque version."
+  facts={{
+    'Le projet': 'Des quiz et des jeux en direct, sur le réseau de la classe',
+    'Mon rôle': 'Conception, architecture et vérification ; l’IA écrit le code',
+    État: 'Version 6.5, essayée mais pas encore utilisée en cours',
+    Outils: 'TypeScript, NestJS, Vue.js, MongoDB, Socket.IO, Docker',
+  }}
+>
+  <Fragment slot="lead">
+    Toute la classe répond en même temps, chacun depuis son téléphone, sans compte, sans application et sans
+    Internet.
+  </Fragment>
+
+  <Chapter id="classe" title="Une classe sans Internet">
+    <p>
+      L'enseignant prépare son quiz et le projette. Les élèves entrent un code à six chiffres et répondent
+      dans le navigateur de leur téléphone. Tout passe par un petit serveur posé dans la salle : Internet ne
+      sert qu'à l'installer.
+    </p>
+    <Circuit scene="classroom">
+      Les réponses, les pseudos et les résultats restent sur ce serveur : rien ne part chez un tiers.
+    </Circuit>
+  </Chapter>
+
+  <Chapter id="hors-ligne" title="Prouver que rien ne sort">
+    <p>
+      « Sans Internet » est une promesse facile à casser : une police, une icône, et une page appelle dehors.
+    </p>
+    <p>Trois preuves la vérifient avant chaque version :</p>
+    <ul>
+      <li>une analyse du site construit, qui cherche la moindre adresse extérieure ;</li>
+      <li>un navigateur de test qui bloque toute requête vers l'extérieur ;</li>
+      <li>les conteneurs branchés sur un réseau Docker sans aucune sortie.</li>
+    </ul>
+    <Extract code={EXTRACTS.eclairOffline} language="yaml">
+      Extrait abrégé. Avec « internal », ce réseau n'a pas de passerelle. Le test commence par vérifier
+      qu'Internet est vraiment injoignable ; sinon, il se déclare non valable.
+    </Extract>
+  </Chapter>
+
+  <Chapter id="juge" title="Le serveur, seul juge">
+    <Route
+      stops={[
+        {
+          name: 'Trois interfaces',
+          detail: 'L’élève, l’enseignant et l’écran projeté, en Vue.js.',
+          own: true,
+        },
+        { name: 'Le serveur', detail: 'NestJS. Lui seul fait avancer la partie.', own: true },
+        { name: 'La base', detail: 'MongoDB, jamais joignable depuis le réseau.', own: true },
+      ]}
+    >
+      Les règles du jeu sont écrites une seule fois, dans un module que les interfaces et le serveur
+      partagent.
+    </Route>
+    <p>
+      Chaque étape d'une partie est écrite dans la base avant d'être annoncée aux téléphones : si le serveur
+      redémarre, la partie reprend où elle en était. Et la bonne réponse ne le quitte jamais avant la
+      correction. Fouiller la page n'apprend rien.
+    </p>
+  </Chapter>
+
+  <Chapter id="attaque" title="Attaquer avant de livrer">
+    <p>
+      Vingt-huit sortes de tests passent sur chaque version : du calcul le plus simple jusqu'à soixante élèves
+      simulés, une base coupée en pleine partie, et des attaques.
+    </p>
+    <Cartouche facts={campaign} />
+    <p>
+      En décembre 2026, une faille d'engine.io, la bibliothèque qui porte le temps réel, a été{' '}
+      <a href={ADVISORY}>rendue publique</a>. Une seule requête, coupée en 50 000 morceaux, pouvait épuiser la
+      mémoire d'un serveur. La bibliothèque a été mise à jour, et l'attaque est maintenant rejouée à chaque
+      version.
+    </p>
+    <Extract code={EXTRACTS.eclairAttack} language="ts">
+      Extrait abrégé : ce test échoue avec l'ancienne bibliothèque, et passe avec la nouvelle.
+    </Extract>
+  </Chapter>
+
+  <Chapter id="ia" title="Je dirige, l'IA écrit">
+    <p>
+      Je choisis les fonctions, l'architecture et les règles, puis je vérifie. Claude écrit le code et les
+      tests, comme pour ce site. Du premier commit à la version 6.5, moins de six semaines se sont écoulées, à
+      la fin de 2026.
+    </p>
+  </Chapter>
+
+  <Chapter id="reste" title="Ce qui reste à prouver">
+    <p>
+      Éclair n'a encore servi dans aucun cours. Il tourne sur un ordinateur ordinaire, avec des élèves
+      simulés. Il lui manque l'essentiel : une vraie classe, de vrais téléphones, un vrai réseau sans fil, et
+      le Raspberry Pi auquel je le destine.
+    </p>
+    <p>Son code reste privé : cette page n'en montre que des extraits.</p>
+  </Chapter>
+</CaseStudy>

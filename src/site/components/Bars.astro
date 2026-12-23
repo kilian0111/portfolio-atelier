@@ -1,0 +1,62 @@
+---
+/** Des valeurs comparées à la même échelle ; celle qui compte porte la couleur. */
+import { barWidths } from '../lib/bars.ts';
+
+interface Props {
+  rows: readonly { label: string; value: number; text: string; main?: boolean }[];
+}
+
+const { rows } = Astro.props;
+const widths = barWidths(rows.map(({ value }) => value));
+---
+
+<figure>
+  <ul class="bars">
+    {rows.map(({ label, text, main }, index) => (
+      <li>
+        <span>{label}</span>
+        <strong>{text}</strong>
+        <svg class:list={{ main }} height="14" aria-hidden="true" focusable="false">
+          <rect width={widths[index]} height="14" rx="1" />
+        </svg>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  figure,
+  .bars {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 1rem;
+    line-height: 1.4;
+  }
+
+  strong {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  svg {
+    grid-column: 1 / -1;
+    width: 100%;
+    fill: var(--trace);
+  }
+
+  .main {
+    fill: var(--accent);
+  }
+
+  figcaption {
+    font-size: var(--small);
+  }
+</style>

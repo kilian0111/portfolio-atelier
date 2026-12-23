@@ -1,0 +1,54 @@
+---
+/** La fin de l'accueil : une seule chose à faire. */
+import { SITE } from '../../../shared/site.ts';
+import Dimension from './Dimension.astro';
+import Note from './Note.astro';
+---
+
+<section class="page contact" aria-labelledby="contact">
+  <Dimension file="Contact.astro" />
+  <h2 id="contact">On en parle ?</h2>
+  <div class="reply">
+    <p class="lead">Un poste, un projet, une question : écrivez-moi, je vous réponds par e-mail.</p>
+    <p class="actions">
+      <a class="button" href="/contact">
+        M'écrire
+      </a>
+      <a class="button quiet" href="/cv">
+        Voir mon CV
+      </a>
+    </p>
+    <p>
+      Vous préférez LinkedIn ? <a href={SITE.linkedin}>Mon profil est ici</a>.
+    </p>
+    <Note>
+      Votre message passe par une API écrite avec Hono, puis attend ma lecture dans une base D1, en Europe.
+    </Note>
+  </div>
+</section>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 2rem clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: calc(var(--space) / 2);
+  }
+
+  .reply {
+    display: grid;
+    gap: 1.5rem;
+    max-width: var(--measure);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  @media (min-width: 72rem) {
+    .contact {
+      grid-template-columns: var(--side) minmax(0, 1fr);
+    }
+  }
+</style>

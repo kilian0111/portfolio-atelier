@@ -1,0 +1,32 @@
+---
+/** Le dessin d'une pièce de la machine. */
+import { drawPart, FRAME, type Part } from '../../lib/machine.ts';
+import Strokes from './Strokes.astro';
+
+interface Props {
+  part: Part;
+  /** La page l'a déjà dessinée plus haut : elle est seulement rappelée. */
+  again?: boolean;
+  class?: string;
+}
+
+// « styles » relaie l'attribut par lequel Astro rattache les styles d'un autre composant à celui-ci.
+const { part, again = false, class: className, ...styles } = Astro.props;
+const id = `piece-${part}`;
+---
+
+<svg
+  class={className}
+  {...styles}
+  viewBox={`${FRAME.x} ${FRAME.y} ${FRAME.width} ${FRAME.height}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  {again ? (
+    <use href={`#${id}`} />
+  ) : (
+    <g id={id}>
+      <Strokes strokes={drawPart(part)} />
+    </g>
+  )}
+</svg>

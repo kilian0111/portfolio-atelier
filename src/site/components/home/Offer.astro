@@ -1,0 +1,90 @@
+---
+/** « Comparez votre offre » : le formulaire, et ce qu'il donne sur une offre d'exemple. */
+import { analyseOffer } from '../../../offer/analysis.ts';
+import { ANSWERS } from '../../../offer/answers.ts';
+import { EXAMPLE_OFFER } from '../../../offer/example.ts';
+import { renderOffer } from '../../../offer/markup.ts';
+import { SKILLS } from '../../../offer/skills.ts';
+import Legend from '../offer/Legend.astro';
+import OfferForm from '../offer/OfferForm.astro';
+import OfferText from '../offer/OfferText.astro';
+import Dimension from './Dimension.astro';
+import Note from './Note.astro';
+
+const example = renderOffer(analyseOffer(EXAMPLE_OFFER).pieces);
+---
+
+<section id="offre" class="page offer-test" aria-labelledby="titre-offre">
+  <Dimension file="Offer.astro" />
+  <div class="ask">
+    <h2 id="titre-offre">Testez-moi sur votre offre</h2>
+    <p class="lead">
+      Collez une annonce. La page y repère ce que j'ai pratiqué, ce que j'ai seulement essayé et ce que je
+      n'ai jamais utilisé, preuves à l'appui.
+    </p>
+    <OfferForm />
+    <Note>
+      Un formulaire HTML, une API, {SKILLS.length + ANSWERS.length} sujets reconnus. Le même texte donne
+      toujours la même réponse : aucune IA n'intervient.
+    </Note>
+  </div>
+  <figure>
+    <OfferText html={example} />
+    <figcaption>
+      <Legend />
+      <p class="soft">
+        Un exemple, sur une offre inventée. <a href="/offre#resultat">Voir ce que j'y réponds</a>
+      </p>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .offer-test {
+    display: grid;
+    gap: 3rem clamp(2.5rem, 5vw, 4.5rem);
+    padding-block: var(--space);
+  }
+
+  .ask {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  figure {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--small);
+  }
+
+  @media (min-width: 62rem) {
+    .offer-test {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+  }
+
+  /* Chaque repère se referme sur son mot quand il entre à l'écran. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      figure :global(mark) {
+        animation-name: lock;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 12% cover 30%;
+      }
+    }
+  }
+</style>

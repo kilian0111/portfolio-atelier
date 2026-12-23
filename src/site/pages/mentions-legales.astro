@@ -1,0 +1,69 @@
+---
+import { SITE } from '../../shared/site.ts';
+import Chapter from '../components/Chapter.astro';
+import ReviewDate from '../components/ReviewDate.astro';
+import Document from '../layouts/Document.astro';
+---
+
+<Document
+  title="Mentions légales du site de Kilian Marmilliot"
+  heading="Mentions légales"
+  description="Éditeur, hébergeur et droits sur les contenus du site de Kilian Marmilliot."
+>
+  <Fragment slot="lead">Qui publie ce site, et qui l'héberge.</Fragment>
+
+  <Chapter id="editeur" title="Éditeur">
+    <p>
+      {SITE.author} édite ce site à titre personnel et non professionnel, et en est le directeur de la
+      publication. Pour le joindre : <a href="/contact">le formulaire de contact</a>.
+    </p>
+    <p>
+      Comme le permet l'article 1-1 de la loi du 21 juin 2004 pour la confiance dans l'économie numérique, ses
+      coordonnées personnelles ne sont pas publiées ici.
+    </p>
+  </Chapter>
+
+  <Chapter id="hebergeur" title="Hébergeur">
+    <address>
+      Cloudflare, Inc.
+      <br />
+      101 Townsend Street
+      <br />
+      San Francisco, CA 94107, États-Unis
+      <br />
+      Téléphone : <a href="tel:+16503198930">+1&nbsp;650&nbsp;319&nbsp;8930</a>
+      <br />
+      <a href="https://www.cloudflare.com/fr-fr/">www.cloudflare.com</a>
+    </address>
+  </Chapter>
+
+  <Chapter id="contenus" title="Contenus">
+    <p>
+      Les textes et les dessins de ce site appartiennent à {SITE.author}. Vous pouvez en citer des extraits,
+      en indiquant leur source.
+    </p>
+    <p>
+      La police Archivo est distribuée sous{' '}
+      <a href="/licences/archivo.txt">licence libre SIL Open Font License</a>. Les marques citées
+      appartiennent à leurs propriétaires.
+    </p>
+    <p>
+      Le nom Star Wars appartient à Lucasfilm, qui n'a aucun lien avec ce site. Il est seulement cité, dans
+      l'expérience sur le qubit : aucune image, aucun logo, aucun son ni dialogue n'est repris.
+    </p>
+  </Chapter>
+
+  <Chapter id="signaler" title="Signaler un problème">
+    <p>
+      Un contenu vous paraît illicite ? Vous avez trouvé une faille de sécurité ?
+      <a href="/contact">Écrivez-moi</a>, je m'en occupe en priorité.
+    </p>
+    <ReviewDate />
+  </Chapter>
+</Document>
+
+<style>
+  address {
+    font-style: normal;
+  }
+</style>

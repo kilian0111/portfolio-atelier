@@ -1,0 +1,87 @@
+---
+import Chapter from '../../components/Chapter.astro';
+import Circuit from '../../components/demos/Circuit.astro';
+import Route from '../../components/Route.astro';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+---
+
+<CaseStudy
+  id="infrastructure-lycee"
+  description="De 2024 à 2026, Kilian Marmilliot s’est occupé de la plateforme de travaux pratiques d’un BTS SIO : des réseaux isolés pour chaque étudiant, qui construit son propre pare-feu."
+  facts={{
+    Lieu: 'BTS SIO du lycée Ella Fitzgerald, à Saint-Romain-en-Gal',
+    'Mon rôle': 'Administrer la plateforme et la faire évoluer, de 2024 à 2026',
+    Taille: 'Six serveurs, près de 1 800 réseaux isolés, environ 70 postes',
+    Outils: 'Proxmox, Debian, Terraform',
+  }}
+>
+  <Fragment slot="lead">
+    Pendant deux ans, je me suis occupé de la plateforme où chaque étudiant construit, casse et répare ses
+    propres réseaux, sans jamais gêner les autres.
+  </Fragment>
+
+  <Chapter id="apprendre" title="Un métier appris en l'exerçant">
+    <p>
+      J'arrivais du développement. Réseau, pare-feu, annuaire, certificats : j'ai tout appris en deux ans. Un
+      cours ou une vidéo le soir, un essai le lendemain dans un environnement isolé, et rien en production
+      avant de le maîtriser.
+    </p>
+    <p>En 2026, j'ai fini premier au concours national du CAPET d'informatique, option réseaux.</p>
+  </Chapter>
+
+  <Chapter id="reseaux" title="Un étudiant, ses réseaux, son pare-feu">
+    <p>
+      On apprend le réseau en le construisant. Chaque étudiant reçoit donc plusieurs réseaux vides, coupés du
+      reste du monde. À lui de les peupler, puis de leur ouvrir un chemin.
+    </p>
+    <Route
+      stops={[
+        { name: 'Ses machines virtuelles', detail: 'Il les crée et les administre lui-même.', own: true },
+        { name: 'Ses réseaux', detail: 'Vides au départ, et visibles de lui seul.', own: true },
+        { name: 'Son pare-feu', detail: 'Il l’installe et en écrit les règles.', own: true },
+        { name: 'Le pare-feu du lycée', detail: 'Il filtre tout ce qui entre et tout ce qui sort.' },
+        { name: 'Internet' },
+      ]}
+    >
+      Carrés pleins : ce que l'étudiant construit.
+    </Route>
+  </Chapter>
+
+  <Chapter id="isolement" title="Chacun chez soi">
+    <p>
+      Une règle mal écrite, un serveur DHCP oublié : l'accident reste chez son auteur. C'est ce qui permet de
+      laisser chacun essayer pour de vrai.
+    </p>
+    <Circuit scene="school">
+      Un schéma de principe, pas un plan de la plateforme. En couleur, le pare-feu de l'étudiant.
+    </Circuit>
+  </Chapter>
+
+  <Chapter id="droits" title="Des droits au plus juste">
+    <p>
+      Les droits suivent l'annuaire : avec un seul compte, chacun retrouve ses machines et ses réseaux, jamais
+      ceux des autres. Un étudiant copie des modèles, règle ses machines, les démarre et les sauvegarde. Il
+      peut même les décrire en Terraform. La plateforme elle-même reste hors de sa portée.
+    </p>
+  </Chapter>
+
+  <Chapter id="pannes" title="Prévoir la panne">
+    <ul>
+      <li>
+        Deux grappes de trois serveurs. La plus ancienne tournait sous VMware, elle a été réinstallée sous
+        Proxmox.
+      </li>
+      <li>Des sauvegardes sur une machine dédiée.</li>
+      <li>Une supervision qui donne l'alerte quand un service faiblit.</li>
+      <li>Des onduleurs qui, si le courant manque trop longtemps, font éteindre les serveurs proprement.</li>
+      <li>Des réseaux séparés pour les étudiants, les enseignants et l'administration.</li>
+    </ul>
+  </Chapter>
+
+  <Chapter id="secret" title="Ce que je ne montre pas">
+    <p>
+      Ni adresse, ni nom de machine, ni plan : une description trop précise servirait surtout à attaquer la
+      plateforme.
+    </p>
+  </Chapter>
+</CaseStudy>

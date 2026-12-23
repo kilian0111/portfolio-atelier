@@ -1,0 +1,62 @@
+---
+/** La machine en petit, sur les autres pages : les pièces dont parle la page, et les autres en transparence. */
+import { PARTS, type Part as PartName } from '../../lib/machine.ts';
+import Part from './Part.astro';
+
+interface Props {
+  parts: readonly PartName[];
+  class?: string;
+}
+
+const { parts, class: className, ...styles } = Astro.props;
+---
+
+<div class:list={['assembly', className]} {...styles} aria-hidden="true">
+  {PARTS.map((part) => (
+    <Part part={part} class={parts.includes(part) ? 'plate' : 'plate ghost'} />
+  ))}
+</div>
+
+<style>
+  .assembly {
+    display: grid;
+  }
+
+  .plate {
+    position: relative;
+    width: 100%;
+  }
+
+  .plate + .plate {
+    margin-top: -36%;
+  }
+
+  .plate:nth-child(1) {
+    z-index: 5;
+  }
+
+  .plate:nth-child(2) {
+    z-index: 4;
+  }
+
+  .plate:nth-child(3) {
+    z-index: 3;
+  }
+
+  .plate:nth-child(4) {
+    z-index: 2;
+  }
+
+  .ghost {
+    --face-top: transparent;
+    --face-left: transparent;
+    --face-right: transparent;
+    --main-top: transparent;
+    --main-left: transparent;
+    --main-right: transparent;
+    --main-edge: var(--edge);
+    --rim: transparent;
+
+    opacity: 0.3;
+  }
+</style>

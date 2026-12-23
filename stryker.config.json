@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.unit.config.ts" },
+  "mutate": [
+    "src/worker/domain/**/*.ts",
+    "src/worker/application/**/*.ts",
+    "src/worker/http/visitor-network.ts",
+    "src/shared/security-headers.ts",
+    "src/shared/html.ts",
+    "src/shared/timeline.ts",
+    "src/offer/analysis.ts",
+    "src/offer/verdict.ts",
+    "src/offer/markup.ts",
+    "src/experiences/neurons/drawing.ts",
+    "src/experiences/neurons/network.ts",
+    "src/experiences/neurons/digits.ts",
+    "src/experiences/qubit/qubit.ts",
+    "src/experiences/qubit/key-exchange.ts",
+    "src/experiences/request/connection.ts",
+    "src/experiences/request/journey.ts",
+    "src/experiences/try.ts"
+  ],
+  "reporters": ["clear-text", "html"],
+  "htmlReporter": { "fileName": "reports/mutation.html" },
+  "thresholds": { "high": 95, "low": 90, "break": 90 },
+  "concurrency": 8,
+  "ignorePatterns": [
+    "dist",
+    ".astro",
+    ".wrangler",
+    "coverage",
+    "reports",
+    "test-results",
+    "playwright-report"
+  ]
+}

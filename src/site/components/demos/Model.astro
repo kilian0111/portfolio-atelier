@@ -1,0 +1,21 @@
+---
+/** Une maquette au repos, pour illustrer : rien à choisir, rien ne bouge. */
+import { SCENES, type SceneName } from '../../lib/scenes.ts';
+import Strokes from '../machine/Strokes.astro';
+
+interface Props {
+  scene: SceneName;
+}
+
+const { frame, ground, objects } = SCENES[Astro.props.scene];
+---
+
+<svg viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`} aria-hidden="true" focusable="false">
+  <Strokes strokes={[...ground, ...objects]} />
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+  }
+</style>

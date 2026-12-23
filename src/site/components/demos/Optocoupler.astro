@@ -1,0 +1,172 @@
+---
+/** Un optocoupleur : la télé allume une diode, un capteur voit la lumière, aucun courant ne passe entre les deux. */
+import Choices from './Choices.astro';
+---
+
+<figure class="demo">
+  <svg viewBox="0 0 560 230" aria-hidden="true" focusable="false">
+    {/* Le circuit de la télé : son port USB, une résistance et une diode. */}
+    <path class="wire" d="M96 60h64M206 60h54v32M260 122v48H96"></path>
+    <rect class="resistor" x="160" y="50" width="46" height="20" rx="6"></rect>
+    <path class="diode" d="M244 92h32l-16 28zM244 122h32"></path>
+    <rect class="device" x="1" y="32" width="95" height="166" rx="4"></rect>
+    <text x="48" y="108">
+      Télé
+    </text>
+    <text class="small" x="48" y="130">
+      port USB
+    </text>
+
+    <path class="gap" d="M322 14v200"></path>
+
+    {/* Le circuit du Raspberry Pi : un transistor qui réagit à la lumière. */}
+    <path class="wire" d="M354 82v48M354 96l26-22V60h84M354 116l26 22v32h84"></path>
+    <rect class="device" x="464" y="32" width="95" height="166" rx="4"></rect>
+    <text x="511" y="88">
+      Raspberry
+    </text>
+    <text x="511" y="108">
+      Pi
+    </text>
+
+    {/* Allumée : le courant fait le tour, la lumière traverse, l'autre circuit se ferme. */}
+    <g class="state state-1">
+      <path class="current" d="M96 60h64M206 60h54v32" pathLength="100"></path>
+      <path class="lit" d="M244 92h32l-16 28z"></path>
+      <path class="light" d="M286 100l26-12M286 114l26-12" pathLength="100"></path>
+      <path class="current after" d="M464 60h-84v14l-26 22M354 116l26 22v32h84" pathLength="100"></path>
+      <text class="small read" x="511" y="144">
+        allumée
+      </text>
+    </g>
+    <g class="state state-2">
+      <text class="small read" x="511" y="144">
+        éteinte
+      </text>
+    </g>
+  </svg>
+  <Choices
+    name="tele"
+    invitation="Allumez, éteignez la télé"
+    choices={[
+      { name: 'Télé allumée', result: 'Son port USB fait briller la diode : le Raspberry Pi le voit.' },
+      { name: 'Télé éteinte', result: 'Plus de courant, plus de lumière : il sait que l’écran a obéi.' },
+    ]}
+  />
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  .wire,
+  .diode,
+  .current,
+  .light {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .resistor {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+
+  .current,
+  .light {
+    stroke: var(--accent);
+    stroke-width: 5;
+    stroke-dasharray: 100;
+  }
+
+  .light {
+    stroke-linecap: round;
+  }
+
+  .lit {
+    fill: var(--accent);
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .gap {
+    stroke: var(--ink-soft);
+    stroke-width: 2;
+    stroke-dasharray: 3 8;
+  }
+
+  .device {
+    fill: var(--card);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+
+  text {
+    fill: var(--ink);
+    font-size: 17px;
+    font-weight: 650;
+    text-anchor: middle;
+  }
+
+  .small {
+    fill: var(--ink-soft);
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  .read {
+    fill: var(--ink);
+    font-weight: 650;
+  }
+
+  /* Dans l'ordre où cela se passe : le courant, la lumière, puis la réponse. */
+  @media (prefers-reduced-motion: no-preference) {
+    .current,
+    .light {
+      animation-name: flow;
+      animation-duration: 0.6s;
+      animation-timing-function: linear;
+      animation-fill-mode: backwards;
+    }
+
+    .lit,
+    .read {
+      animation-name: light-up;
+      animation-duration: 0.15s;
+      animation-fill-mode: backwards;
+    }
+
+    .lit {
+      animation-delay: 0.6s;
+    }
+
+    .light {
+      animation-duration: 0.3s;
+      animation-delay: 0.75s;
+    }
+
+    .after {
+      animation-delay: 1.05s;
+    }
+
+    .read {
+      animation-delay: 1.65s;
+    }
+  }
+
+  @keyframes flow {
+    from {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  @keyframes light-up {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

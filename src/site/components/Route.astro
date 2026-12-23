@@ -1,0 +1,92 @@
+---
+/** Un trajet, étape par étape, le long d'un axe de montage. */
+interface Props {
+  stops: readonly { name: string; detail?: string; own?: boolean }[];
+}
+
+const { stops } = Astro.props;
+---
+
+<figure>
+  <ol class="route">
+    {stops.map(({ name, detail, own }) => (
+      <li class:list={{ own }}>
+        <strong>
+          {name}
+          {own && <span class="visually-hidden">(carré plein)</span>}
+        </strong>
+        {detail && <span class="soft">{detail}</span>}
+      </li>
+    ))}
+  </ol>
+  <figcaption class="soft">
+    <slot />
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    display: grid;
+    gap: 1rem;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    padding: 0 0 1.5rem 2.25rem;
+    line-height: 1.45;
+  }
+
+  /* Ces dessins portent du sens : le mode « contraste élevé » de Windows doit les laisser visibles. */
+  li::before,
+  li::after {
+    forced-color-adjust: none;
+  }
+
+  /* L'axe, en traits mixtes, comme sur un plan. */
+  li::before {
+    content: '';
+    position: absolute;
+    inset: 0.4rem auto -0.4rem 0.55rem;
+    width: 2px;
+    background: repeating-linear-gradient(
+      var(--trace) 0 9px,
+      transparent 9px 12px,
+      var(--trace) 12px 14px,
+      transparent 14px 17px
+    );
+  }
+
+  li:last-child {
+    padding-bottom: 0;
+  }
+
+  li:last-child::before {
+    display: none;
+  }
+
+  li::after {
+    content: '';
+    position: absolute;
+    top: 0.2em;
+    left: 0;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 2px solid var(--edge);
+    background: var(--paper);
+  }
+
+  .own::after {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  strong {
+    font-stretch: 108%;
+    font-weight: 650;
+  }
+
+  figcaption {
+    font-size: var(--small);
+  }
+</style>

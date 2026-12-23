@@ -1,0 +1,365 @@
+---
+import { SITE } from '../../shared/site.ts';
+import Cartouche from '../components/Cartouche.astro';
+import Base from '../layouts/Base.astro';
+import { DEVELOPER, INFRASTRUCTURE, SKILL_SHEET, STUDIES, TEACHER } from '../lib/career.ts';
+
+const facts = {
+  'Je cherche': 'Un CDI de développeur full-stack',
+  Où: 'Région lyonnaise, sur place, hybride ou à distance',
+  Quand: 'Sous un à trois mois',
+};
+
+const links = [
+  { label: 'Me contacter', url: `${SITE.url}/contact` },
+  { label: 'LinkedIn', url: SITE.linkedin },
+  { label: 'GitHub', url: SITE.github },
+].map((link) => ({ ...link, text: link.url.replace('https://', '') }));
+
+const projects = [
+  {
+    name: 'Scrolly',
+    detail: 'application de recrutement, projet de fin d’études à quatre, 2024',
+    text: 'API NestJS en binôme, infrastructure et sécurité : Docker Swarm, Traefik, supervision. Livraison automatique en 4 min 24, 95 % des réponses en moins de 40 ms au test de charge.',
+  },
+  {
+    name: 'Ce portfolio',
+    detail: SITE.url.replace('https://', ''),
+    text: 'Sans script ni cookie, avec une API et une base de données. Développé avec l’IA, sous ma direction, les tests écrits avant le code.',
+  },
+  {
+    name: 'Éclair',
+    detail: 'des quiz en classe, sans Internet, 2026',
+    text: 'La classe répond en direct depuis son téléphone. NestJS, Vue.js, MongoDB, Docker. Je conçois et je vérifie, l’IA écrit le code ; plus de 16 000 tests.',
+  },
+];
+---
+
+<Base
+  title="CV de Kilian Marmilliot, développeur full-stack"
+  description="Expérience, projets, formation et compétences de Kilian Marmilliot, développeur full-stack. Il cherche un CDI en région lyonnaise, disponible sous un à trois mois."
+>
+  <div class="page">
+    <p class="toolbar">
+      <a class="button" href="/cv-kilian-marmilliot.pdf" type="application/pdf">
+        Télécharger en PDF
+      </a>
+      <span class="soft">Une page, environ 200 Ko</span>
+    </p>
+    <article class="sheet">
+      <header>
+        <h1>{SITE.author}</h1>
+        <p class="role">Développeur full-stack</p>
+        <Cartouche facts={facts} class="facts" />
+        <ul class="links">
+          {links.map(({ label, url, text }) => (
+            <li>
+              <span class="soft">{label}</span>
+              <a href={url}>{text}</a>
+            </li>
+          ))}
+        </ul>
+      </header>
+
+      <div class="main">
+        <section aria-labelledby="profil">
+          <h2 id="profil">Profil</h2>
+          <p>
+            Trois ans de développement en entreprise, en Java et en Vue.js, puis deux ans à gérer
+            l'infrastructure d'un lycée. J'apprends vite : le réseau, appris en l'exerçant, m'a mené à la
+            première place d'un concours national. Je cherche maintenant une équipe où développer.
+          </p>
+        </section>
+
+        <section aria-labelledby="developpement">
+          <h2 id="developpement">Développement</h2>
+          <div class="entry">
+            <h3>{DEVELOPER.what}</h3>
+            <p class="soft">
+              {DEVELOPER.where}, <span class="when">{DEVELOPER.when}</span>. {DEVELOPER.note}
+            </p>
+            <ul>
+              {DEVELOPER.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </div>
+          {projects.map(({ name, detail, text }) => (
+            <div class="entry">
+              <h3>
+                {name} <span class="soft">{detail}</span>
+              </h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </section>
+
+        <section aria-labelledby="infrastructure">
+          <h2 id="infrastructure">Infrastructure et enseignement</h2>
+          <div class="entry">
+            <h3>{INFRASTRUCTURE.what}</h3>
+            <p class="soft">
+              {INFRASTRUCTURE.where}, <span class="when">{INFRASTRUCTURE.when}</span>
+            </p>
+            <ul>
+              {INFRASTRUCTURE.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="entry">
+            <h3>{TEACHER.what}</h3>
+            <p class="soft">Même lycée, {TEACHER.when.toLowerCase()}</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="side">
+        <section aria-labelledby="competences">
+          <h2 id="competences">Compétences</h2>
+          {SKILL_SHEET.map(({ level, title, skills }) => (
+            <div class={`entry ${level}`}>
+              <h3 class="level">{title}</h3>
+              <p>{skills.join(', ')}</p>
+            </div>
+          ))}
+        </section>
+
+        <section aria-labelledby="formation">
+          <h2 id="formation">Formation</h2>
+          {STUDIES.map(({ when, what, where }) => (
+            <div class="entry">
+              <h3>{what}</h3>
+              <p class="soft">
+                {where}, <span class="when">{when}</span>
+              </p>
+            </div>
+          ))}
+        </section>
+
+        <section aria-labelledby="autres">
+          <h2 id="autres">Et aussi</h2>
+          <p>
+            Anglais : je lis une documentation, j'écris un message, je suis une réunion. Espagnol
+            intermédiaire. Permis&nbsp;B.
+          </p>
+        </section>
+
+        <section aria-labelledby="portfolio">
+          <h2 id="portfolio">Sur ce portfolio</h2>
+          <p>
+            <a href={`${SITE.url}/lead-tech`}>/lead-tech</a> : mes choix techniques. <br />
+            <a href={`${SITE.url}/competences`}>/competences</a> : où j'ai appris chaque outil.
+          </p>
+        </section>
+      </div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding-block: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .sheet {
+    --gap: clamp(1.75rem, 3vw, 2.5rem);
+    display: grid;
+    gap: var(--gap) clamp(2rem, 5vw, 4rem);
+    padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  header {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  h1 {
+    font-size: min(var(--longest-word), clamp(2.2rem, 1.4rem + 3.2vw, 4rem));
+    line-height: 1;
+  }
+
+  .role {
+    font-size: var(--h3);
+    font-stretch: 115%;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    margin-top: 0.4rem;
+    font-size: var(--small);
+  }
+
+  .links li {
+    display: grid;
+    overflow-wrap: anywhere;
+  }
+
+  .main,
+  .side {
+    display: grid;
+    align-content: start;
+    gap: var(--gap);
+  }
+
+  h2 {
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--ink);
+    font-size: var(--h3);
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+    font-stretch: 108%;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  h3 .soft {
+    font-stretch: 100%;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  h3 .soft::before {
+    content: '· ';
+  }
+
+  .entry + .entry {
+    margin-top: 1rem;
+  }
+
+  .entry ul {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+  }
+
+  .entry li {
+    padding-left: 1.1rem;
+    background: linear-gradient(var(--ink) 0 0) no-repeat 0 0.68em / 0.55rem 2px;
+  }
+
+  .side .soft {
+    font-size: var(--small);
+  }
+
+  /* « 2019 – 2021 » ne se coupe pas au tiret. */
+  .when {
+    white-space: nowrap;
+  }
+
+  .level {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .facts {
+    --paper: var(--card);
+
+    margin-top: 0.6rem;
+  }
+
+  @media (min-width: 62rem) {
+    .sheet {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    }
+
+    header {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  /* Sur le papier : une seule page A4, sans rien du site autour. */
+  @media print {
+    :global(body > :is(header, footer)),
+    .toolbar {
+      display: none !important;
+    }
+
+    .page {
+      width: auto;
+    }
+
+    .sheet {
+      --gap: 4mm;
+      --small: 8.2pt;
+      --h3: 11pt;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--gap) 9mm;
+      padding: 10mm 14mm;
+      border: 0;
+      background: none;
+      font-size: 8.9pt;
+      line-height: 1.42;
+      print-color-adjust: exact;
+    }
+
+    /* Trois styles de caractères au lieu de cinq : le PDF embarque chacun d'eux. */
+    .role {
+      font-stretch: 108%;
+      font-weight: 700;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      gap: 1.2mm;
+    }
+
+    .facts {
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 1.5mm;
+    }
+
+    h1 {
+      font-size: 26pt;
+    }
+
+    h2 {
+      margin-bottom: 2mm;
+      padding-bottom: 1mm;
+      border-bottom-width: 1.2px;
+    }
+
+    h3 {
+      font-size: 9.2pt;
+    }
+
+    .links {
+      gap: 0 7mm;
+      margin-top: 1mm;
+    }
+
+    .entry + .entry {
+      margin-top: 2.2mm;
+    }
+
+    .entry ul {
+      gap: 1mm;
+    }
+
+    .sheet a::after {
+      content: none;
+    }
+  }
+</style>
